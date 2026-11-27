@@ -19,18 +19,77 @@ import os.path
 from os import path
 from matplotlib.dates import DateFormatter
 import matplotlib.dates as mdates
-import requests
 
-# os.chdir('..')
+# False: figures are only written to file (Agg backend, much faster than rendering them in Spyder)
+# True : figures are also displayed (use %matplotlib qt or inline)
+INTERACTIVE = False
+if not INTERACTIVE:
+    plt.switch_backend("Agg")
+
+# run from the repository root whether the script is started from tools/ or from the root
+if not os.path.isdir("L1") and os.path.isdir(os.path.join("..", "L1")):
+    os.chdir("..")
+sys.path.insert(0, os.getcwd())
 from lib import tocgen
+
+for _d in ["out", "figures/L0_diagnostic", "figures/positions", "figures/rh_diagnostic",
+           "figures/L1_overview/all_variables",
+           "figures/L1_overview/air_temperature_diagnostic",
+           "figures/L1_overview/variable_comparisons",
+           "figures/L1_overview/radiation_assessment"]:
+    os.makedirs(_d, exist_ok=True)
+
+
+def read_nead(filename):
+    """Reads a NEAD file into a dataframe indexed by timestamp.
+    Rows without a valid timestamp (a few stacked L0M files end with such rows)
+    are dropped, -999 becomes NaN. The index is UTC without a time zone label
+    (tz-aware indexes make matplotlib convert every point one by one: very slow)."""
+    df = nead.read(filename).to_dataframe().reset_index(drop=True)
+    df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce", utc=True).dt.tz_localize(None)
+    df = df.loc[df["timestamp"].notnull()]
+    return df.set_index("timestamp").replace(-999, np.nan)
+
+
+def line(ax, s, **kw):
+    """Plots a series with matplotlib directly (a lot faster than Series.plot for long records)"""
+    ax.plot(s.index, s.values, **kw)
+
+
+def save_fig(fig, filename, **kw):
+    """Saves a figure with the default layout (no bbox_inches="tight", so that all
+    figures of a kind have the same size and style) and closes it"""
+    fig.savefig(filename, **kw)
+    if not INTERACTIVE:
+        plt.close(fig)
+
+
+def show_or_save(fig, filename):
+    """Displays the figure when INTERACTIVE, otherwise writes it to file"""
+    if INTERACTIVE:
+        plt.show()
+    else:
+        os.makedirs(os.path.dirname(filename), exist_ok=True)
+        save_fig(fig, filename)
+
+
+def md_reset(filename):
+    """Empties a markdown report, so that it is not appended to at each run"""
+    open(filename, "w").close()
+
+
+def md_msg(filename, txt):
+    print(txt)
+    with open(filename, "a") as f:
+        f.write(txt + "\n")
+
+
 # %% L0 overview
 path_to_L0N = "L0M/"
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0, skipinitialspace=True)
-f = open("out/L0_overview.md", "w")
+md_reset("out/L0_overview.md")
 def Msg(txt):
-    f = open("out/L0_overview.md", "a")
-    print(txt)
-    f.write(txt + "\n")
+    md_msg("out/L0_overview.md", txt)
 
 for site, ID in zip(site_list.Name, site_list.ID):
     plt.close("all")
@@ -40,11 +99,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         print("Warning: No file for station " + str(ID) + " " + site)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
     site = site.replace(" ", "")
 
     # % plotting variables
@@ -65,15 +120,14 @@ for site, ID in zip(site_list.Name, site_list.ID):
             continue
         if var[-5:] == "stdev":
             continue
-        # print(var)
+        if df[var].isnull().all():
+            continue
 
         if var + "_qc" in df.columns:
-            print(var)
-
             for qc_code in np.flip(np.unique(df[var + "_qc"])):
-                df.loc[df[var + "_qc"] == qc_code, var].plot(ax=ax[count])
+                line(ax[count], df.loc[df[var + "_qc"] == qc_code, var])
         else:
-            df[var].plot(ax=ax[count])
+            line(ax[count], df[var])
 
         ax[count].set_ylabel(var)
         ax[count].grid()
@@ -83,19 +137,9 @@ for site, ID in zip(site_list.Name, site_list.ID):
 
         if count == 6:
             ax[0].set_title(site)
-            plt.savefig(
-                "figures/L0_diagnostic/" + str(ID) + "_" + site + "_" + str(count_fig),
-                bbox_inches="tight",
-            )
-            Msg(
-                "![](../figures/L0_diagnostic/"
-                + str(ID)
-                + "_"
-                + site
-                + "_"
-                + str(count_fig)
-                + ".png)"
-            )
+            fn = f"figures/L0_diagnostic/{ID}_{site}_{count_fig}.png"
+            save_fig(fig, fn)
+            Msg(f"![](../{fn})")
             count_fig = count_fig + 1
             fig, ax = new_fig()
             count = 0
@@ -106,28 +150,17 @@ for site, ID in zip(site_list.Name, site_list.ID):
         for k in range(count + 1, len(ax)):
             ax[k].set_axis_off()
         ax[0].set_title(site)
-        plt.savefig(
-            "figures/L0_diagnostic/" + str(ID) + "_" + site + "_" + str(count_fig),
-            bbox_inches="tight",
-        )
-        Msg(
-            "![](../figures/L0_diagnostic/"
-            + str(ID)
-            + "_"
-            + site
-            + "_"
-            + str(count_fig)
-            + ".png)"
-        )
+        fn = f"figures/L0_diagnostic/{ID}_{site}_{count_fig}.png"
+        save_fig(fig, fn)
+        Msg(f"![](../{fn})")
 tocgen.processFile("out/L0_overview.md", "out/L0_overview_toc.md")
 # %% plotting postions
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
-# f = open("out/L1_overview.md", "w")
+md_reset("out/positions.md")
 def Msg(txt):
-    f = open("out/positions.md", "a")
-    print(txt)
-    f.write(txt + "\n")
+    md_msg("out/positions.md", txt)
 for site, ID in zip(site_list.Name, site_list.ID):
+    plt.close("all")
     Msg("# " + str(ID) + " " + site)
     site = site.replace(" ", "")
     filename = "L1/hourly/" + site + ".csv"
@@ -135,13 +168,8 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         Msg("Warning: No file for station " + str(ID) + " " + site)
         continue
-    df = nead.read(filename).to_dataframe().reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
-
-    df_d = nead.read(filename_d).to_dataframe().reset_index(drop=True)
-    df_d.timestamp = pd.to_datetime(df_d.timestamp)
-    df_d = df_d.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
+    df_d = read_nead(filename_d)
 
     # % plotting variables
     def new_fig():
@@ -155,32 +183,23 @@ for site, ID in zip(site_list.Name, site_list.ID):
     fig, ax = new_fig()
     count = 0
     for i, var in enumerate(['latitude','longitude','elevation']):
-        df[var].plot(ax=ax[count], label='hourly')
-        df_d[var].plot(ax=ax[count], drawstyle="steps-post", label='daily')
+        line(ax[count], df[var], label='hourly')
+        line(ax[count], df_d[var], drawstyle="steps-post", label='daily')
         ax[count].set_ylabel(var)
-        ax[count].legend(fontsize="x-small")
+        ax[count].legend(loc="upper left", fontsize="x-small")
 
         ax[count].grid()
         ax[count].set_xlim((df.index[0], df.index[-1]))
         count = count + 1
-    plt.savefig(
-        "figures/positions/"
-        + site + "_position.png",
-        bbox_inches="tight", dpi=300,
-    )
-    Msg(
-        "![](../figures/positions/"
-        + site + "_position.png)"
-    )
+    fn = f"figures/positions/{site}_position.png"
+    save_fig(fig, fn, dpi=150)
+    Msg(f"![](../{fn})")
 
-# tocgen.processFile("out/L1_overview.md", "out/L1_overview_toc.md")
 # %% L1 overview
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
-# f = open("out/L1_overview.md", "w")
+md_reset("out/L1_overview.md")
 def Msg(txt):
-    f = open("out/L1_overview.md", "a")
-    print(txt)
-    f.write(txt + "\n")
+    md_msg("out/L1_overview.md", txt)
 for site, ID in zip(site_list.Name, site_list.ID):
     plt.close("all")
     Msg("# " + str(ID) + " " + site)
@@ -190,13 +209,8 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         Msg("Warning: No file for station " + str(ID) + " " + site)
         continue
-    df = nead.read(filename).to_dataframe().reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
-
-    df_d = nead.read(filename_d).to_dataframe().reset_index(drop=True)
-    df_d.timestamp = pd.to_datetime(df_d.timestamp)
-    df_d = df_d.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
+    df_d = read_nead(filename_d)
 
     # % plotting variables
     def new_fig():
@@ -255,65 +269,36 @@ for site, ID in zip(site_list.Name, site_list.ID):
             continue
 
         if isinstance(var, str):
-            df[var].plot(ax=ax[count], label='hourly')
-            df_d[var].plot(ax=ax[count], drawstyle="steps-post", label='daily')
+            line(ax[count], df[var], label='hourly')
+            if var in df_d.columns:
+                line(ax[count], df_d[var], drawstyle="steps-post", label='daily')
             ax[count].set_ylabel(var)
-            ax[count].legend(fontsize="x-small")
+            ax[count].legend(loc="upper left", fontsize="x-small")
         else:
-            df[var].plot(ax=ax[count])
+            for v in var:
+                line(ax[count], df[v], label=v)
             if len(var)>4:
-                ax[count].legend(fontsize="x-small", ncol=2)
+                ax[count].legend(loc="upper left", fontsize="x-small", ncol=2)
             else:
-                ax[count].legend(fontsize="x-small")
+                ax[count].legend(loc="upper left", fontsize="x-small")
 
         ax[count].grid()
         ax[count].set_xlim((df.index[0], df.index[-1]))
         count = count + 1
         if count == 6:
-            plt.savefig(
-                "figures/L1_overview/all_variables/"
-                + str(ID)
-                + "_"
-                + site
-                + "_"
-                + str(count_fig),
-                bbox_inches="tight",
-            )
-            Msg(
-                "![](../figures/L1_overview/all_variables/"
-                + str(ID)
-                + "_"
-                + site
-                + "_"
-                + str(count_fig)
-                + ".png)"
-            )
+            fn = f"figures/L1_overview/all_variables/{ID}_{site}_{count_fig}.png"
+            save_fig(fig, fn)
+            Msg(f"![](../{fn})")
             count_fig = count_fig + 1
-            if var != df.columns[-1]:
-                fig, ax = new_fig()
-                count = 0
-    if count < 6:
-        ax[count].xaxis.set_tick_params(which="both", labelbottom=True)
+            fig, ax = new_fig()
+            count = 0
+    if 0 < count < 6:
+        ax[count - 1].xaxis.set_tick_params(which="both", labelbottom=True)
         for k in range(count, len(ax)):
             ax[k].set_axis_off()
-        plt.savefig(
-            "figures/L1_overview/all_variables/"
-            + str(ID)
-            + "_"
-            + site
-            + "_"
-            + str(count_fig),
-            bbox_inches="tight",
-        )
-        Msg(
-            "![](../figures/L1_overview/all_variables/"
-            + str(ID)
-            + "_"
-            + site
-            + "_"
-            + str(count_fig)
-            + ".png)"
-        )
+        fn = f"figures/L1_overview/all_variables/{ID}_{site}_{count_fig}.png"
+        save_fig(fig, fn)
+        Msg(f"![](../{fn})")
 
 # tocgen.processFile("out/L1_overview.md", "out/L1_overview_toc.md")
 
@@ -322,7 +307,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
 site_list = site_list.loc[site_list.Name.values == 'NASA-SE',:]
 
-old_base = r"C:/Users/bav/Downloads/GC-Net_historical/V8/hourly"
+old_base = "old releases/V11/hourly"
 
 var_list = [
 "ISWR","OSWR","NR","TA1","TA2","TA3","TA4","RH1","RH2","VW1","VW2","DW1","DW2",
@@ -342,16 +327,13 @@ for site, ID in zip(site_list.Name, site_list.ID):
         print(f"Warning: No file for station {ID} {site_clean}")
         continue
 
-    df = nead.read(filename).to_dataframe().reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
 
     if path.exists(filename_old):
-        df_old = nead.read(filename_old).to_dataframe().reset_index(drop=True)
-        df_old.timestamp = pd.to_datetime(df_old.timestamp)
-        df_old = df_old.set_index("timestamp").replace(-999, np.nan)
+        df_old = read_nead(filename_old)
     else:
-        df_old = None
+        print(f"Warning: No old file {filename_old}")
+        df_old = pd.DataFrame(columns=df.columns)
 
     def new_fig():
         fig, ax = plt.subplots(6, 1, sharex=True, figsize=(15, 15))
@@ -363,30 +345,34 @@ for site, ID in zip(site_list.Name, site_list.ID):
 
     fig, ax = new_fig()
     count = 0
+    n_fig = 0
     # var_list = ['P']
     for var in var_list:
         if var in df_old.columns:
             df_old[var].plot(ax=ax[count], color='tab:blue', label="old", marker = '.')
+        if (var not in df_old.columns) and (var not in df.columns):
+            continue
         if var in df.columns:
             df[var].plot(ax=ax[count], color='tab:orange', label="new", marker='.')
 
         ax[count].set_ylabel(var)
-        ax[count].legend(fontsize="x-small")
+        ax[count].legend(loc="upper left", fontsize="x-small")
 
         ax[count].grid()
         ax[count].set_xlim((df.index[0], df.index[-1]))
         count += 1
 
         if count == 6:
-            plt.show()
+            show_or_save(fig, f"figures/L1_overview/comparison_previous/{site_clean}_{n_fig}.png")
+            n_fig += 1
             fig, ax = new_fig()
             count = 0
 
-    if count < 6:
-        ax[count].xaxis.set_tick_params(which="both", labelbottom=True)
-        for k in range(count + 1, len(ax)):
+    if 0 < count < 6:
+        ax[count - 1].xaxis.set_tick_params(which="both", labelbottom=True)
+        for k in range(count, len(ax)):
             ax[k].set_axis_off()
-        plt.show()
+        show_or_save(fig, f"figures/L1_overview/comparison_previous/{site_clean}_{n_fig}.png")
 
 # %% data availability
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
@@ -403,9 +389,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         print("Warning: No file for station " + str(ID) + " " + site)
         continue
-    df = nead.read(filename).to_dataframe().reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
     if 'ISWR' in df.columns:
         df['rad'] = df[['ISWR','OSWR']].mean(axis=1)
     else:
@@ -445,33 +429,24 @@ plt.xlabel('Year')
 plt.tick_params(labelbottom=True, which="both", labeltop=True, bottom=True, top=True)
 for y in np.arange(len(site_list.Name))*(-4) - 3.65:
   ax.axhline(y=y, color='gray', alpha=0.5)
-fig.savefig(
-    "figures/L1_overview/data_availability.png",
-    bbox_inches="tight",
-    dpi=300
-)
-fig.savefig(
-    "./Figure8.tif",dpi=900,
-    bbox_inches="tight",
-)
+fig.savefig("figures/L1_overview/data_availability.png", dpi=300)
+SAVE_PAPER_TIF = False  # 900 dpi version for the paper, slow
+if SAVE_PAPER_TIF:
+    fig.savefig("./Figure8.tif", dpi=900)
 
 # %% L1 temperature overview
 plt.close("all")
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0)
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
 for site, ID in zip(site_list.Name, site_list.ID):
     variable_list = np.array(["TA1", "TA2", "TA3", "TA4"])
 
     print("# " + str(ID) + " " + site)
     site = site.replace(" ", "")
-    filename = "L1/" + str(ID).zfill(2) + "-" + site + ".csv"
+    filename = "L1/hourly/" + site + ".csv"
     if not path.exists(filename):
         print("Warning: No file for station " + str(ID) + " " + site)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
 
     # % plotting variables
     fig, ax = plt.subplots(4, 1, sharex=True, figsize=(15, 15))
@@ -486,7 +461,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     else:
         variable_list = variable_list[np.isin(variable_list, df.columns.values)]
     for i, var in enumerate(variable_list):
-        df[var].plot(ax=ax[count])
+        line(ax[count], df[var])
         ax[count].set_ylabel(var)
         ax[count].grid()
         # ax[count].axes.xaxis.set_major_formatter(years_fmt)
@@ -494,53 +469,37 @@ for site, ID in zip(site_list.Name, site_list.ID):
         # ax[count].axes.xaxis.set_minor_locator(months)
         ax[count].set_xlim((df.index[0], df.index[-1]))
         count = count + 1
-    plt.savefig(
-        "figures/L1_overview/air_temperature_diagnostic/"
-        + str(ID)
-        + "_"
-        + site
-        + "_temperature",
-        bbox_inches="tight",
-    )
-    print(
-        "![](../figures/L1_overview/air_temperature_diagnostic/"
-        + str(ID)
-        + "_"
-        + site
-        + "_temperature.png)"
-    )
-tocgen.processFile("out/L1_air_temperature_overview.md", "out/L1_air_temperature_overview_toc.md")
+    fn = f"figures/L1_overview/air_temperature_diagnostic/{ID}_{site}_temperature.png"
+    save_fig(fig, fn)
+    print(f"![](../{fn})")
 
 # %% L1 temperature TC vs C1000 comp
 # plt.close('all')
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0)
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
 for site, ID in zip(site_list.Name, site_list.ID):
 
     print("# " + str(ID) + " " + site)
     site = site.replace(" ", "")
 
-    filename = "L1/" + str(ID).zfill(2) + "-" + site + ".csv"
+    filename = "L1/hourly/" + site + ".csv"
     if not path.exists(filename):
         print("Warning: No file for station " + str(ID) + " " + site)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
-    if "TA2" not in df.columns:
-        df["TA2"] = np.nan
+    df = read_nead(filename)
+    for v in ["TA1", "TA2", "TA3", "TA4"]:
+        if v not in df.columns:  # e.g. SMS-PET has no TA3/TA4
+            df[v] = np.nan
     # % plotting variables
     fig = plt.figure(figsize=(15, 15))
     plt.suptitle(site)
 
     ax1 = fig.add_axes([0.1, 0.55, 0.5, 0.4])
-    df["TA1"].plot(ax=ax1, label="TA1")
-    df["TA3"].plot(ax=ax1, label="TA3")
-    (df["TA1"] - df["TA3"]).plot(ax=ax1, label="TA1-TA3")
+    line(ax1, df["TA1"], label="TA1")
+    line(ax1, df["TA3"], label="TA3")
+    line(ax1, df["TA1"] - df["TA3"], label="TA1-TA3")
     ax1.set_ylabel("Air temperature \n Lower level")
     ax1.grid()
-    ax1.legend()
+    ax1.legend(loc="upper left")
 
     ax2 = fig.add_axes([0.65, 0.55, 0.32, 0.4])
     ax2.plot(df["TA1"], df["TA3"], marker=".", linestyle="None")
@@ -561,13 +520,13 @@ for site, ID in zip(site_list.Name, site_list.ID):
     ax2.grid()
 
     ax3 = fig.add_axes([0.1, 0.1, 0.5, 0.4])
-    df["TA2"].plot(ax=ax3, label="TA2")
-    df["TA4"].plot(ax=ax3, label="TA4")
-    (df["TA2"] - df["TA4"]).plot(ax=ax3, label="TA2-TA4")
+    line(ax3, df["TA2"], label="TA2")
+    line(ax3, df["TA4"], label="TA4")
+    line(ax3, df["TA2"] - df["TA4"], label="TA2-TA4")
     # (df['TA2']-df['TA3']).plot(ax=ax3, label = 'TA2-TA3')
     ax3.set_ylabel("Air temperature \n Lower level")
     ax3.grid()
-    ax3.legend()
+    ax3.legend(loc="upper left")
 
     ax4 = fig.add_axes([0.65, 0.1, 0.32, 0.4])
     ax4.plot(df["TA2"], df["TA4"], marker=".", linestyle="None")
@@ -582,41 +541,25 @@ for site, ID in zip(site_list.Name, site_list.ID):
     ax4.set_ylabel("TA4")
     ax4.grid()
     # break
-    fig.savefig(
-        "figures/L1_overview/air_temperature_diagnostic/"
-        + str(ID)
-        + "_"
-        + site
-        + "_temperature_diag",
-        bbox_inches="tight",
-    )
-    print(
-        "![](figures/L1_overview/air_temperature_diagnostic/"
-        + str(ID)
-        + "_"
-        + site
-        + "_temperature_diag.png)"
-    )
+    fn = f"figures/L1_overview/air_temperature_diagnostic/{ID}_{site}_temperature_diag.png"
+    save_fig(fig, fn)
+    print(f"![](../{fn})")
 
 # %% Compare two variables
 var1 = 'VW1'
 var2 = 'VW2'
 # plt.close("all")
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0)
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
 site_list = site_list.loc[site_list.Name.values == 'NASA-E',:]
 for site, ID in zip(site_list.Name, site_list.ID):
     print("# " + str(ID) + " " + site)
     site = site.replace(" ", "")
-    filename = "L1/" + str(ID).zfill(2) + "-" + site + ".csv"
+    filename = "L1/hourly/" + site + ".csv"
     if not path.exists(filename):
         print("Warning: No file for station " + str(ID) + " " + site)
         continue
 
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
     if var2 not in df.columns:
         df[var2] = np.nan
     #  plotting variables
@@ -633,7 +576,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     ((df[var1] - df[var2])*fact).resample('W').mean().plot(ax=ax1, label="(%s-%s)x%i"%(var1,var2,fact))
     ax1.set_ylabel(var1.replace('1','').replace('2',''))
     ax1.grid()
-    ax1.legend()
+    ax1.legend(loc="upper left")
     # if var1=='RH1':
     #     ax1.set_ylim(-10,120)
 
@@ -651,10 +594,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     ax2.grid()
 
     # break
-    fig.savefig(
-        "figures/L1_overview/variable_comparisons/" + str(ID) + "_" + site + "_"+var1+'_'+var2, bbox_inches="tight"
-    )
-    # print('![](figures/L1_overview/air temperature diagnostic/'+str(ID)+'_'+site+'_temperature.png)')
+    save_fig(fig, f"figures/L1_overview/variable_comparisons/{ID}_{site}_{var1}_{var2}.png")
 
     # %% Time shift search
 # plt.close("all")
@@ -664,21 +604,20 @@ from pandas.tseries.offsets import DateOffset
 for site, ID in zip(site_list.Name, site_list.ID):
 
     print("# " + str(ID) + " " + site)
-    filename = "L1/" + str(ID).zfill(2) + "-" + site + ".csv"
+    filename = "L1/hourly/" + site.replace(" ", "") + ".csv"
     if not path.exists(filename):
         print("Warning: No file for station " + str(ID) + " " + site)
         continue
 
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
+    if "ISWR" not in df.columns:
+        continue
+    df = df.select_dtypes("number")  # resample().mean() needs numeric columns
 
     # plt.figure()
     for year in df.index.year.unique()[:-1]:
-        df1 = df.loc[df.index.year == year, :].resample("H").mean().copy()
-        df2 = df.loc[df.index.year == year + 1, :].resample("H").mean().copy()
+        df1 = df.loc[df.index.year == year, :].resample("h").mean().copy()
+        df2 = df.loc[df.index.year == year + 1, :].resample("h").mean().copy()
         df2.index = df2.index - DateOffset(years=1)
         msk = df2.index.intersection(df1.index)
         df1 = df1.loc[msk, :]
@@ -707,12 +646,12 @@ for site, ID in zip(site_list.Name, site_list.ID):
                 df2["ISWR"].plot(ax=ax1, label=str(year + 1))
                 ax1.set_ylabel("ISWR")
                 ax1.grid()
-                ax1.legend()
+                ax1.legend(loc="upper left")
     # plt.grid()
 
     # plt.legend()
 
-    # fig.savefig('figures/L1_overview/'+str(ID)+'_'+site+'_ISWR_diag',bbox_inches='tight')
+    # fig.savefig(f'figures/L1_overview/{ID}_{site}_ISWR_diag.png')
 
 # %% radiation overview
 plt.close("all")
@@ -728,11 +667,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         print("Warning: No file for station " + site)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
     if 'OSWR' not in df.columns:
         print('No radiation measurement')
         continue
@@ -756,31 +691,23 @@ for site, ID in zip(site_list.Name, site_list.ID):
 
     for count, var in enumerate(["ISWR", "OSWR", "Alb"]):
         if var in ["ISWR", "OSWR"]:
-            df["isr_toa"].plot(ax=ax[count], color="r", alpha=0.5,
-                               label='Incoming shortware radiation \nat the top of the atmosphere\n(1372 * cos(SZA))')
+            line(ax[count], df["isr_toa"], color="r", alpha=0.5,
+                 label='Incoming shortware radiation \nat the top of the atmosphere\n(1372 * cos(SZA))')
         if var =='Alb':
-            df[var].plot(ax=ax[count],label='hourly values')
-            df[var].resample('D').mean().plot(ax=ax[count],label='daily average')
-            df[var].resample('M').mean().plot(ax=ax[count],label='monthly average')
+            line(ax[count], df[var], label='hourly values')
+            line(ax[count], df[var].resample('D').mean(), label='daily average')
+            line(ax[count], df[var].resample('ME').mean(), label='monthly average')
         else:
-            df[var].plot(ax=ax[count])
+            line(ax[count], df[var])
 
         ax[count].set_ylabel(var)
         ax[count].grid()
-        ax[count].legend()
+        ax[count].legend(loc="upper left")
         ax[count].set_xlim((df.index[0], df.index[-1]))
         count = count + 1
-    plt.savefig(
-        "figures/L1_overview/radiation_assessment/" + str(ID) + "_" + site + "_albedo",
-        bbox_inches="tight",
-    )
-    print(
-        "![](figures/L1_overview/radiation_ assessment/"
-        + str(ID)
-        + "_"
-        + site
-        + "_albedo.png)"
-    )
+    fn = f"figures/L1_overview/radiation_assessment/{ID}_{site}_albedo.png"
+    save_fig(fig, fn)
+    print(f"![](../{fn})")
 
 
 # %run tocgen.py out/L1_overview.md out/L1_overview_toc.md
@@ -797,11 +724,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         print("Warning: No file " + filename)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index('timestamp')
+    df = read_nead(filename)
     print("# " + str(ID) + " " + site)
 
     # var_list = ['TS1','TS2','TS3','TS4',]#
@@ -810,6 +733,8 @@ for site, ID in zip(site_list.Name, site_list.ID):
     fig, axs = plt.subplots(len(var_list), 1, figsize=(13, 13), sharex=True)
 
     for ax, v in zip(axs, var_list):
+        if v not in df.columns:
+            continue
         # df['TA1'].plot(ax=ax, color='lightgray')
         df[v].plot(ax=ax, marker='o')
         df.loc[df[v]>-15,v].plot(ax=ax, marker='o')
@@ -838,30 +763,29 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         print("Warning: No file " + filename)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
+    df = read_nead(filename)
+    if ("HS1" not in df.columns) or (df.HS1.last_valid_index() is None):
+        continue
     if df.loc[df.HS1.last_valid_index(),'HS1']<0:
+        continue
+    if count >= len(ax):
+        print("Warning: more sites than panels, skipping " + site)
         continue
     print("# " + str(ID) + " " + site)
 
-    df = (
-        df.set_index("timestamp")
-        .replace(-999, np.nan)
-        .interpolate(limit=7)
-    )
+    df = df.interpolate(limit=7)
     # plotting height
     df.HS1.plot(ax=ax[count], label='Surface height 1')
-    df.HS2.plot(ax=ax[count], label='Surface height 2')
+    if "HS2" in df.columns:
+        df.HS2.plot(ax=ax[count], label='Surface height 2')
 
-    for var in  ['HS1','HS2']:
-        X = df.index.values.astype(float)
+    for var in  [v for v in ['HS1','HS2'] if v in df.columns]:
+        X = df.index.values.astype("datetime64[ns]").astype(float)
         Y = df[var].values
         linear_regressor = LinearRegression()  # create object for the class
         linear_regressor.fit(X[~np.isnan(X+Y)].reshape(-1, 1),
                              Y[~np.isnan(X+Y)].reshape(-1, 1))  # perform linear regression
-        Y_pred = linear_regressor.predict(pd.DatetimeIndex(['2000-01-01', '2001-01-01']).values.astype(float).reshape(-1,1))
+        Y_pred = linear_regressor.predict(pd.DatetimeIndex(['2000-01-01', '2001-01-01']).values.astype('datetime64[ns]').astype(float).reshape(-1,1))
         print(-Y_pred[0] + Y_pred[-1])
         df[var+'_fit'] = linear_regressor.predict(X.reshape(-1,1))
         # df[var+'_fit'].plot(lw=0.5, ax=ax[count])
@@ -919,7 +843,7 @@ fig.text(0.02, 0.5,
     va="center",
     rotation="vertical",
 )
-fig.savefig("figures/L1_overview/HS_overview_accum.png", bbox_inches="tight", dpi=300)
+fig.savefig("figures/L1_overview/HS_overview_accum.png", dpi=300)
 
 # plt.close('all')
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0, skipinitialspace=(True))
@@ -938,19 +862,17 @@ for site, ID in zip(site_list.Name, site_list.ID):
     if not path.exists(filename):
         print("Warning: No file " + filename)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
+    df = read_nead(filename)
+    if ("HS1" not in df.columns) or (df.HS1.last_valid_index() is None):
+        continue
     if df.loc[df.HS1.last_valid_index(),'HS1']>0:
+        continue
+    if count >= len(ax):
+        print("Warning: more sites than panels, skipping " + site)
         continue
     print("# " + str(ID) + " " + site)
 
-    df = (
-        df.set_index("timestamp")
-        .replace(-999, np.nan)
-        .interpolate(limit=7)
-    )
+    df = df.interpolate(limit=7)
     # plotting height
     df.HS1.plot(ax=ax[count], label='Surface height 1')
     if 'HS2' in df.columns:
@@ -981,12 +903,12 @@ fig.text(0.02, 0.5,
     va="center",
     rotation="vertical",
 )
-fig.savefig("figures/L1_overview/HS_overview_abl.png", bbox_inches="tight", dpi=300)
+fig.savefig("figures/L1_overview/HS_overview_abl.png", dpi=300)
 
 # %% Ablation JAR transect
 
 plt.close('all')
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0, skipinitialspace=(True))
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0, skipinitialspace=(True))
 
 fig, ax = plt.subplots(1, 1, figsize=(17, 10))
 # ax = ax.flatten()
@@ -996,7 +918,7 @@ ax = [ax]
 # )
 count = 0
 import matplotlib
-cmap = matplotlib.cm.get_cmap('tab10')
+cmap = matplotlib.colormaps['tab10']
 
 i = 0
 for site, ID in zip(site_list.Name, site_list.ID):
@@ -1004,26 +926,16 @@ for site, ID in zip(site_list.Name, site_list.ID):
         continue
     site = site.replace(" ", "")
 
-    filename = "L1/" + str(ID).zfill(2) + "-" + site + "_daily.csv"
+    filename = "L1/daily/" + site + "_daily.csv"
     if not path.exists(filename):
         print("Warning: No file " + filename)
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
+    df = read_nead(filename)
 
     print("# " + str(ID) + " " + site)
 
-    try:
-        df = (
-            df.set_index("timestamp")
-            .replace(-999, np.nan)
-            .interpolate(limit=7)
-        ).loc['2002-02-01':'2002-12-01',:]
-    except:
-        continue
-    if df.size==0:
+    df = df.interpolate(limit=7).loc['2002-02-01':'2002-12-01',:]
+    if (df.size == 0) or ("HS1" not in df.columns) or (df.HS1.first_valid_index() is None):
         print('no data for ',site)
         continue
     # plotting height
@@ -1039,24 +951,20 @@ for site, ID in zip(site_list.Name, site_list.ID):
 plt.yticks(fontsize=14)
 plt.xticks(fontsize=14)
 ax[0].legend(loc='lower left', fontsize =14)
-fig.savefig("figures/L1_overview/HS_JAR_transect.png", bbox_inches="tight")
+fig.savefig("figures/L1_overview/HS_JAR_transect.png")
 
 
 
 #%% Data availability
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0)  # .iloc[7:,:]
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)  # .iloc[7:,:]
 plt.close("all")
 for site, ID in zip(site_list.Name, site_list.ID):
-    filename = "L1/" + str(ID).zfill(2) + "-" + site.replace(" ", "") + ".csv"
+    filename = "L1/hourly/" + site.replace(" ", "") + ".csv"
     if not path.exists(filename):
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
 
-    df_m = df.resample("M").count() / 31 / 24 * 100
+    df_m = df.resample("ME").count() / 31 / 24 * 100
     cols = [
         col
         for col in [
@@ -1087,8 +995,12 @@ for site, ID in zip(site_list.Name, site_list.ID):
     major_ticks = [d for d in df_m.index if d.month == 1]
     ticks_labels = [d.year for d in df_m.index if d.month == 1]
 
+    if len(major_ticks) == 0:
+        plt.close(fig)
+        continue
+    first_jan = int(np.where(df_m.index == major_ticks[0])[0][0])
     plt.xticks(
-        np.arange(np.where(df_m.index == major_ticks[0])[0], len(major_ticks) * 12, 12),
+        np.arange(first_jan, first_jan + len(major_ticks) * 12, 12),
         ticks_labels,
     )
     ax = plt.gca()
@@ -1097,32 +1009,22 @@ for site, ID in zip(site_list.Name, site_list.ID):
     plt.yticks(np.arange(0.5, len(df_m.columns), 1), df_m.columns)
     plt.colorbar(label="Data availability (%)")
     plt.title(site)
-    fig.savefig(
-        "figures/L1_overview/data_availability_" + site.replace(" ", "_") + ".png",
-        bbox_inches="tight",
-    )
-    print(
-        "![](../figures/L1_overview/data_availability_"
-        + site.replace(" ", "_")
-        + ".png)"
-    )
+    fn = f"figures/L1_overview/data_availability_{site.replace(' ', '_')}.png"
+    save_fig(fig, fn)
+    print(f"![](../{fn})")
 
 
 #%% Data quantity
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0).iloc[:-3,:]
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0).iloc[:-3,:]
 plt.close("all")
 df_all =pd.DataFrame()
 for site, ID in zip(site_list.Name, site_list.ID):
     site = site.replace(" ", "")
     print(site)
-    filename = "L1/" + str(ID).zfill(2) + "-" + site + ".csv"
+    filename = "L1/hourly/" + site + ".csv"
     if not path.exists(filename):
         continue
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
     df['site'] = site
     cols = [
         "site",
@@ -1142,13 +1044,13 @@ for site, ID in zip(site_list.Name, site_list.ID):
         if col not in df.columns:
             df[col] = np.nan
     df = df[cols]
-    df_all = df_all.append(df)
+    df_all = pd.concat([df_all, df])
 
 df_all.count().mean()/365/24
 
-# %% Converting back to old format to run jaws
+# %% Converting back to old format to run jaws (obsolete: needs the jaws package and metadata/original_columns.json, not run with the other cells)
 plt.close("all")
-site_list = pd.read_csv("metadata/GC-Net_location.csv", header=0).iloc[1:2]
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0).iloc[1:2]
 
 import json
 
@@ -1170,16 +1072,12 @@ sys.modules["module.name"] = jaws
 spec.loader.exec_module(jaws)
 
 for site, ID in zip(site_list.Name, site_list.ID):
-    filename = "L1/" + str(ID).zfill(2) + "-" + site.replace(" ", "") + ".csv"
+    filename = "L1/hourly/" + site.replace(" ", "") + ".csv"
     if not path.exists(filename):
         # print('Warning: No file for station '+str(ID)+' '+site)
         continue
     i = i + 1
-    ds = nead.read(filename)
-    df = ds.to_dataframe()
-    df = df.reset_index(drop=True)
-    df.timestamp = pd.to_datetime(df.timestamp)
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
     df["year"] = df.index.year
     df["julian_decimal_time"] = df.index.dayofyear + df.index.hour / 24
     df["station_number"] = ID
@@ -1209,20 +1107,12 @@ for site, ID in zip(site_list.Name, site_list.ID):
     jaws.main(args)
     stations = jaws.get_stations()
 
-# %%
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-from os import path
-import nead
-
+# %% RH diagnostic
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
 
-# Helper function for logging
+md_reset("out/rh_diagnostic.md")
 def Msg(txt):
-    with open("out/L1_overview.md", "a") as f:
-        print(txt)
-        f.write(txt + "\n")
+    md_msg("out/rh_diagnostic.md", txt)
 
 plt.close("all")
 for site, ID in zip(site_list.Name, site_list.ID):
@@ -1234,10 +1124,10 @@ for site, ID in zip(site_list.Name, site_list.ID):
         Msg("Warning: No file for station " + str(ID) + " " + site)
         continue
 
-    # Load hourly and daily data
-    df = nead.read(filename).to_dataframe().reset_index(drop=True)
-    df['timestamp'] = pd.to_datetime(df['timestamp'])
-    df = df.set_index("timestamp").replace(-999, np.nan)
+    df = read_nead(filename)
+    if not {"TA2", "RH2", "RH2_cor"}.issubset(df.columns):
+        Msg("No TA2/RH2/RH2_cor at " + site)
+        continue
 
     # Create plot
     fig, ax = plt.subplots(2, 1, sharex=True,sharey=True, figsize=(10,10))
@@ -1275,8 +1165,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
     fig.colorbar(sc, ax=ax[0], label="Year")
     fig.colorbar(sc2, ax=ax[1], label="Year")
     fig.suptitle(f"{ID} {site}")
-    ax[1].legend()
-    fig.savefig(
-        "figures/rh_diagnostic/" + site.replace(" ", "_") + ".png",
-        bbox_inches="tight", dpi=300,
-    )
+    ax[1].legend(loc="upper left")
+    fn = f"figures/rh_diagnostic/{site}.png"
+    save_fig(fig, fn, dpi=150)
+    Msg(f"![](../{fn})")
