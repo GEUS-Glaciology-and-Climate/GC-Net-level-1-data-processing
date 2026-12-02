@@ -252,7 +252,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
         elif 'DTS' in var:
             continue
         elif var == 'TS1':
-            var = [v for v in df.columns if v.startswith('TS')]
+            var = [v for v in df.columns if v.startswith('TS') and not v.startswith('TS_raw')]
             var.reverse()
             if var[0] == 'TS_10m':
                 var = var[1:]

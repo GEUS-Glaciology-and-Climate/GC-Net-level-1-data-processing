@@ -56,6 +56,16 @@ DTS7,m,depth_of_snow_temperature_7,dts7,real
 DTS8,m,depth_of_snow_temperature_8,dts8,real
 DTS9,m,depth_of_snow_temperature_9,dts9,real
 DTS10,m,depth_of_snow_temperature_10,dts10,real
+TS_raw1,DegreesC,snow_temperature_1_before_stv_correction,ts_raw1,real
+TS_raw2,DegreesC,snow_temperature_2_before_stv_correction,ts_raw2,real
+TS_raw3,DegreesC,snow_temperature_3_before_stv_correction,ts_raw3,real
+TS_raw4,DegreesC,snow_temperature_4_before_stv_correction,ts_raw4,real
+TS_raw5,DegreesC,snow_temperature_5_before_stv_correction,ts_raw5,real
+TS_raw6,DegreesC,snow_temperature_6_before_stv_correction,ts_raw6,real
+TS_raw7,DegreesC,snow_temperature_7_before_stv_correction,ts_raw7,real
+TS_raw8,DegreesC,snow_temperature_8_before_stv_correction,ts_raw8,real
+TS_raw9,DegreesC,snow_temperature_9_before_stv_correction,ts_raw9,real
+TS_raw10,DegreesC,snow_temperature_10_before_stv_correction,ts_raw10,real
 Tsurf1,DegreesC,surface_temperature_1,tsurf1,real
 Tsurf2,DegreesC,surface_temperature_2,tsurf2,real
 IUVR,W/m^2,incoming_uv_radiation,uvin,real

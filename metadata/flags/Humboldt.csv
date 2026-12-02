@@ -28,3 +28,7 @@ t0,t1,variable,flag,comment,URL_graphic
 
 # 2026-11-19: HW2 reads 2.33 m exactly for 16 days (to 2020-06-10) and then 0.39 m for a week (HS2 +2 m for a week) before it stops
 2020-06-10T00:00:00+00:00, ,HW2,NAN,HW2 at 2.33 m for 16 days then 0.39 m then nothing (2026-11-19),
+
+# 2026-12: HW1 is sonic ranger noise (0 to 2 m) in the polar night: logger stamps 2020-06-09 to 2020-08-30, which the time_shift rows move to 2020-10 to 2020-12 and 2021-03 to 2021-04 (flags act on the logger stamps)
+# HW1 was 2.14 m in October 2020 and 2.09 m in April 2021 (no boom moved); the HS1 step of 1.85 m that hs_steps.py had removed was this noise
+2020-06-09T00:00:00+00:00,2020-08-30T00:00:00+00:00,HW1,NAN,HW1 sonic ranger noise in the polar night 2020-21 (2026-12),
