@@ -452,6 +452,7 @@ Warning: VW1_stdev not found
 |2003-04-26 16:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|0.4|0|
 |2004-01-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|-0.5|0|
 |2009-05-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|-0.8|0|
+|2009-05-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|0.31|0|
 |2009-05-07 21:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|0.57|0|
 |2010-12-10 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|-0.48|0|
 |2011-08-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS1|add|-3.0|0|
@@ -469,6 +470,7 @@ Warning: VW1_stdev not found
 |2003-04-26 16:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|-0.45|0|
 |2008-10-30 05:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|-0.3|0|
 |2009-05-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|0.3|0|
+|2009-05-07 21:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|0.29|0|
 |2011-08-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|-3.0|0|
 |2012-06-01 00:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|1.35|0|
 |2013-08-13 22:00:00+00:00|2022-08-03 19:00:00+00:00|HS2|add|0.24|0|
@@ -481,6 +483,7 @@ Warning: VW1_stdev not found
  
 Using metadata/interpolated positions/Swiss Camp_position_interpolated.csv for variable latitude and longitude
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
+STV correction at Swiss Camp: 170621 hours corrected, mean |dV| 0.0044 mV, max 0.4377 mV
 # <a id='s2' />0 Swiss Camp 10m
 ## <a id='s2-1' />Gap filling with the C-level files at Swiss Camp 10m
 ## <a id='s2-2' />Interpolated values filter at Swiss Camp 10m
@@ -582,7 +585,6 @@ Flagging data:
  
 Using metadata/interpolated positions/Swiss Camp 10m_position_interpolated.csv for variable latitude and longitude
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
-
 # <a id='s3' />2 Crawford Point 1
 ## <a id='s3-1' />Gap filling with the C-level files at Crawford Point 1
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (99305 values) to be filled from the C-level file instead
@@ -1096,6 +1098,7 @@ Flagging data:
 ![Adjusted and flagged data at Crawford Point 1](figures/L1_data_treatment/CrawfordPoint1_HS2.jpeg)
  
 Using metadata/interpolated positions/Crawford Point 1_position_interpolated.csv for variable latitude and longitude
+STV correction at Crawford Point 1: 91754 hours corrected, mean |dV| 0.0067 mV, max 0.5193 mV
 # <a id='s4' />13 CP2
 ## <a id='s4-1' />Gap filling with the C-level files at CP2
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (35130 values) to be filled from the C-level file instead
@@ -1213,6 +1216,7 @@ Flagging data:
  
 ![Adjusted and flagged data at CP2](figures/L1_data_treatment/CP2_HS2.jpeg)
  
+STV correction at CP2: 33901 hours corrected, mean |dV| 0.0028 mV, max 0.0364 mV
 # <a id='s5' />9 JAR1
 ## <a id='s5-1' />Gap filling with the C-level files at JAR1
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (175800 values) to be filled from the C-level file instead
@@ -1478,6 +1482,7 @@ Flagging data:
 |2016-04-08 18:00:00+00:00|2019-09-08 01:00:00+00:00|HS2|add|0.27|0|
 Using metadata/interpolated positions/JAR1_position_interpolated.csv for variable latitude and longitude
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
+STV correction at JAR1: 17130 hours corrected, mean |dV| 0.0087 mV, max 0.0649 mV
 # <a id='s6' />17 JAR2
 ## <a id='s6-1' />Gap filling with the C-level files at JAR2
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (81121 values) to be filled from the C-level file instead
@@ -1788,6 +1793,7 @@ Flagging data:
 |2011-10-31 18:00:00+00:00|2013-06-16 08:00:00+00:00|HS2|add|0.25|0|
 |2012-07-13 18:00:00+00:00|2013-06-16 08:00:00+00:00|HS2|add|0.26|0|
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
+STV correction at JAR2: 48271 hours corrected, mean |dV| 0.0211 mV, max 0.3885 mV
 # <a id='s7' />19 JAR3
 ## <a id='s7-1' />Gap filling with the C-level files at JAR3
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (34973 values) to be filled from the C-level file instead
@@ -2200,6 +2206,7 @@ Flagging data:
 ![Adjusted and flagged data at NASA-U](figures/L1_data_treatment/NASA-U_HS2.jpeg)
  
 Using metadata/interpolated positions/NASA-U_position_interpolated.csv for variable latitude and longitude
+STV correction at NASA-U: 63152 hours corrected, mean |dV| 0.0025 mV, max 0.0348 mV
 # <a id='s9' />4 GITS
 ## <a id='s9-1' />Gap filling with the C-level files at GITS
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (39246 values) to be filled from the C-level file instead
@@ -2490,6 +2497,7 @@ Warning: VW2_max not found
  
 ![Adjusted and flagged data at GITS](figures/L1_data_treatment/GITS_HS2.jpeg)
  
+STV correction at GITS: 26728 hours corrected, mean |dV| 0.0017 mV, max 0.015 mV
 # <a id='s10' />5 Humboldt
 ## <a id='s10-1' />Gap filling with the C-level files at Humboldt
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (82192 values) to be filled from the C-level file instead
@@ -2561,6 +2569,7 @@ Flagging data:
 |2003-01-22 09:00:00+00:00|2003-01-23 08:00:00+00:00|VW1|
 |2003-03-06 17:00:00+00:00|2003-03-08 00:00:00+00:00|VW1|
 |2020-06-10 00:00:00+00:00|2023-03-05 08:00:00+00:00|HW2|
+|2020-06-09 00:00:00+00:00|2020-08-30 00:00:00+00:00|HW1|
 ## <a id='s10-4' />Adjusting data at Humboldt
 
 |start time|end time|variable|operation|value|number of removed samples|
@@ -2931,7 +2940,6 @@ Flagging data:
 |2010-03-01 00:00:00+00:00|2023-10-11 07:00:00+00:00|HS1|add|3.0|0|
 |2011-05-15 00:00:00+00:00|2023-10-11 07:00:00+00:00|HS1|add|1.4|0|
 |2015-05-20 00:00:00+00:00|2023-10-11 07:00:00+00:00|HS1|add|2.45|0|
-|2020-11-01 19:00:00+00:00|2023-10-11 07:00:00+00:00|HS1|add|-1.85|0|
  
 ![Adjusted and flagged data at Humboldt](figures/L1_data_treatment/Humboldt_HS1.jpeg)
  
@@ -2949,6 +2957,8 @@ Flagging data:
 ![Adjusted and flagged data at Humboldt](figures/L1_data_treatment/Humboldt_HS2.jpeg)
  
 Using metadata/interpolated positions/Humboldt_position_interpolated.csv for variable latitude and longitude
+STV correction: no smooth reference thermocouple from 1996-12-07 to 1999-05-04 at Humboldt (TS1): left uncorrected
+STV correction at Humboldt: 46223 hours corrected, mean |dV| 0.0018 mV, max 0.0111 mV
 # <a id='s11' />6 Summit
 ## <a id='s11-1' />Gap filling with the C-level files at Summit
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (177505 values) to be filled from the C-level file instead
@@ -3354,6 +3364,7 @@ Warning: VW1_max not found
 
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
+STV correction at Summit: 107068 hours corrected, mean |dV| 0.0069 mV, max 0.1311 mV
 # <a id='s12' />7 Tunu-N
 ## <a id='s12-1' />Gap filling with the C-level files at Tunu-N
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (155043 values) to be filled from the C-level file instead
@@ -3485,6 +3496,7 @@ Flagging data:
 |1999-03-24 23:00:00+00:00|1999-03-28 17:00:00+00:00|TA4|
 |1999-01-14 15:00:00+00:00|1999-01-15 19:00:00+00:00|VW1|
 |1999-01-14 08:00:00+00:00|1999-01-15 19:00:00+00:00|VW2|
+|2011-06-09 00:00:00+00:00|2011-09-01 00:00:00+00:00|OSWR|
 ## <a id='s12-4' />Adjusting data at Tunu-N
 
 |start time|end time|variable|operation|value|number of removed samples|
@@ -3556,6 +3568,7 @@ Flagging data:
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
 Using metadata/interpolated positions/Tunu-N_position_interpolated.csv for variable latitude and longitude
+STV correction at Tunu-N: 118489 hours corrected, mean |dV| 0.0048 mV, max 0.0493 mV
 # <a id='s13' />8 DYE-2
 ## <a id='s13-1' />Gap filling with the C-level files at DYE-2
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (180283 values) to be filled from the C-level file instead
@@ -3856,6 +3869,7 @@ Warning: OSR not found
 ![Adjusted and flagged data at DYE-2](figures/L1_data_treatment/DYE-2_HS2.jpeg)
  
 Using metadata/interpolated positions/DYE-2_position_interpolated.csv for variable latitude and longitude
+STV correction at DYE-2: 111712 hours corrected, mean |dV| 0.0059 mV, max 0.0812 mV
 # <a id='s14' />10 Saddle
 ## <a id='s14-1' />Gap filling with the C-level files at Saddle
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (184768 values) to be filled from the C-level file instead
@@ -4227,6 +4241,7 @@ Warning: VW1_max not found
 |2009-05-15 00:00:00+00:00|2021-10-16 17:00:00+00:00|HW1|hampel_filter|2.0|2406|
 |2019-09-03 00:00:00+00:00|2021-10-16 17:00:00+00:00|HW1|max_filter|1.4|7686|
 |2019-09-03 00:00:00+00:00|2021-10-16 17:00:00+00:00|HW1|min_filter|1.08|3868|
+|2001-12-25 01:00:00+00:00|2002-12-31 23:00:00+00:00|HW2|add|0.79|0|
 |2003-12-11 11:00:00+00:00|2021-10-16 17:00:00+00:00|HW2|add|0.25|0|
 |2007-05-27 15:00:00+00:00|2008-05-03 18:00:00+00:00|HW2|add|2.6|0|
 |2009-05-15 00:00:00+00:00|2021-10-16 17:00:00+00:00|HW2|air_temp_sonic_correction|0.0|0|
@@ -4289,6 +4304,7 @@ Warning: VW1_max not found
 |1999-04-16 16:00:00+00:00|2021-10-16 17:00:00+00:00|HS2|add|2.5|0|
 |2001-06-05 16:00:00+00:00|2021-10-16 17:00:00+00:00|HS2|add|2.5|0|
 |2001-12-25 01:00:00+00:00|2021-10-16 17:00:00+00:00|HS2|add|-1.0|0|
+|2001-12-25 01:00:00+00:00|2002-12-31 23:00:00+00:00|HS2|add|0.79|0|
 |2004-06-12 13:00:00+00:00|2021-10-16 17:00:00+00:00|HS2|add|2.65|0|
 |2005-05-26 20:00:00+00:00|2021-10-16 17:00:00+00:00|HS2|add|2.61|0|
 |2010-01-07 16:00:00+00:00|2021-10-16 17:00:00+00:00|HS2|add|4.0|0|
@@ -4297,6 +4313,7 @@ Warning: VW1_max not found
  
 ![Adjusted and flagged data at Saddle](figures/L1_data_treatment/Saddle_HS2.jpeg)
  
+STV correction at Saddle: 95414 hours corrected, mean |dV| 0.0046 mV, max 0.0299 mV
 # <a id='s15' />11 South Dome
 ## <a id='s15-1' />Gap filling with the C-level files at South Dome
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (96660 values) to be filled from the C-level file instead
@@ -4641,6 +4658,7 @@ Flagging data:
  
 ![Adjusted and flagged data at South Dome](figures/L1_data_treatment/SouthDome_HS2.jpeg)
  
+STV correction at South Dome: 78342 hours corrected, mean |dV| 0.0039 mV, max 0.0669 mV
 # <a id='s16' />12 NASA-E
 ## <a id='s16-1' />Gap filling with the C-level files at NASA-E
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (182983 values) to be filled from the C-level file instead
@@ -4916,6 +4934,7 @@ Warning: VW1_max not found
 ![Adjusted and flagged data at NASA-E](figures/L1_data_treatment/NASA-E_HS2.jpeg)
  
 Using metadata/interpolated positions/NASA-E_position_interpolated.csv for variable latitude and longitude
+STV correction at NASA-E: 199575 hours corrected, mean |dV| 0.0033 mV, max 0.0294 mV
 # <a id='s17' />15 NASA-SE
 ## <a id='s17-1' />Gap filling with the C-level files at NASA-SE
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (142663 values) to be filled from the C-level file instead
@@ -5184,6 +5203,7 @@ Flagging data:
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
 Using metadata/interpolated positions/NASA-SE_position_interpolated.csv for variable latitude and longitude
+STV correction at NASA-SE: 84071 hours corrected, mean |dV| 0.006 mV, max 0.0769 mV
 # <a id='s18' />14 NGRIP
 ## <a id='s18-1' />Gap filling with the C-level files at NGRIP
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (169084 values) to be filled from the C-level file instead
@@ -5366,6 +5386,9 @@ Flagging data:
 
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
+STV correction: no reference thermocouple (deep and complete enough) from 1997-07-09 to 1998-06-09 at NGRIP
+STV correction: no reference thermocouple (deep and complete enough) from 2000-06-16 to 2001-06-26 at NGRIP
+STV correction at NGRIP: 65409 hours corrected, mean |dV| 0.0057 mV, max 0.03 mV
 # <a id='s19' />23 NEEM
 ## <a id='s19-1' />Gap filling with the C-level files at NEEM
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (24162 values) to be filled from the C-level file instead
@@ -5759,6 +5782,7 @@ Flagging data:
  
 ![Adjusted and flagged data at KAR](figures/L1_data_treatment/KAR_HS2.jpeg)
  
+STV correction at KAR: 17342 hours corrected, mean |dV| 0.0022 mV, max 0.0095 mV
 # <a id='s22' />18 KULU
 ## <a id='s22-1' />Gap filling with the C-level files at KULU
 Values taken from the C-level files: 0
@@ -6018,6 +6042,7 @@ Flagging data:
 ![Adjusted and flagged data at Petermann Glacier](figures/L1_data_treatment/PetermannGlacier_HS1.jpeg)
  
 No valid data for HW2
+STV correction at Petermann Glacier: 31638 hours corrected, mean |dV| 0.0069 mV, max 0.2972 mV
 # <a id='s25' />22 Petermann ELA
 ## <a id='s25-1' />Gap filling with the C-level files at Petermann ELA
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (8151 values) to be filled from the C-level file instead
@@ -6209,6 +6234,7 @@ Flagging data:
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
 Using metadata/interpolated positions/Petermann ELA_position_interpolated.csv for variable latitude and longitude
+STV correction at Petermann ELA: 9018 hours corrected, mean |dV| 0.0012 mV, max 0.0067 mV
 # <a id='s26' />33 SMS-PET
 ## <a id='s26-1' />Gap filling with the C-level files at SMS-PET
 ## <a id='s26-2' />Interpolated values filter at SMS-PET
