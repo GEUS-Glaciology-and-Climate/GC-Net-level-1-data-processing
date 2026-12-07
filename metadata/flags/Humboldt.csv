@@ -27,7 +27,8 @@ t0,t1,variable,flag,comment,URL_graphic
 2003-03-06T17:00:00+00:00,2003-03-08T00:00:00+00:00,VW1,NAN,in the logger file but absent from the C-level file; 100% of the hours are flat runs (sensor stuck) (logger-first review 2026-09),
 
 # 2026-11-19: HW2 reads 2.33 m exactly for 16 days (to 2020-06-10) and then 0.39 m for a week (HS2 +2 m for a week) before it stops
-2020-06-10T00:00:00+00:00, ,HW2,NAN,HW2 at 2.33 m for 16 days then 0.39 m then nothing (2026-11-19),
+# 2026-12: those dates were L1 dates; flags act on the logger stamps (before the time_shift rows of 2019-12 to 2020-08). In the raw logger file HW2 drops from 1.97 m to 0 at 2020-02-10 10-12 UTC and stays at 0 (a few hours of 0.2-1.2 m noise later); the week at 0 survived in L1 2020-06-12 to 06-17 (HS2 +1.9 m)
+2020-02-10T10:00:00+00:00, ,HW2,NAN,HW2 reads 0 (sonic ranger dead) from the logger stamp 2020-02-10 10 UTC (2026-12),
 
 # 2026-12: HW1 is sonic ranger noise (0 to 2 m) in the polar night: logger stamps 2020-06-09 to 2020-08-30, which the time_shift rows move to 2020-10 to 2020-12 and 2021-03 to 2021-04 (flags act on the logger stamps)
 # HW1 was 2.14 m in October 2020 and 2.09 m in April 2021 (no boom moved); the HS1 step of 1.85 m that hs_steps.py had removed was this noise

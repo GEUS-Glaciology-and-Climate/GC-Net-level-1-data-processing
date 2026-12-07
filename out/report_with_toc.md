@@ -483,7 +483,27 @@ Warning: VW1_stdev not found
  
 Using metadata/interpolated positions/Swiss Camp_position_interpolated.csv for variable latitude and longitude
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
-STV correction at Swiss Camp: 170621 hours corrected, mean |dV| 0.0044 mV, max 0.4377 mV
+STV correction: the references jump after a gap at 2005-02-07 14:00:00+00:00 at Swiss Camp: period cut there
+STV correction: the references jump after a gap at 2007-07-25 02:00:00+00:00 at Swiss Camp: period cut there
+STV correction: the references jump after a gap at 2007-07-26 02:00:00+00:00 at Swiss Camp: period cut there
+STV correction from 1996-06-16 to 1998-06-03 at Swiss Camp: variability of the other thermocouples around their 7-day mean 1.89 -> 1.48 uV
+STV correction from 1996-06-16 to 1998-06-03 at Swiss Camp: 0 h lasting offset, 9 h above 0.2 mV, 0 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction from 1999-04-05 to 2004-03-22 at Swiss Camp: variability of the other thermocouples around their 7-day mean 3.89 -> 1.88 uV
+STV correction from 1999-04-05 to 2004-03-22 at Swiss Camp: 26 h lasting offset, 0 h above 0.2 mV, 491 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction: period shorter than 45.0 days from 2005-01-30 to 2005-02-07 at Swiss Camp: left uncorrected
+STV correction from 2005-02-07 to 2005-07-29 at Swiss Camp: variability of the other thermocouples around their 7-day mean 4.73 -> 1.72 uV
+STV correction from 2005-02-07 to 2005-07-29 at Swiss Camp: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 20 h fewer than 2 references: not corrected
+STV correction from 2006-05-12 to 2006-08-15 at Swiss Camp: variability of the other thermocouples around their 7-day mean 3.52 -> 2.17 uV
+STV correction from 2007-05-17 to 2007-07-25 at Swiss Camp: variability of the other thermocouples around their 7-day mean 2.57 -> 1.83 uV
+STV correction: period shorter than 45.0 days from 2007-07-25 to 2007-07-26 at Swiss Camp: left uncorrected
+STV correction: period shorter than 45.0 days from 2007-07-26 to 2007-07-27 at Swiss Camp: left uncorrected
+STV correction from 2008-05-18 to 2008-11-07 at Swiss Camp: variability of the other thermocouples around their 7-day mean 5.43 -> 3.9 uV
+STV correction from 2008-05-18 to 2008-11-07 at Swiss Camp: 2 h lasting offset, 0 h above 0.2 mV, 30 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction from 2009-02-12 to 2014-05-06 at Swiss Camp: 134 h lasting offset, 2 h above 0.2 mV, 2126 h references disagree, 13252 h fewer than 2 references: not corrected
+STV correction from 2014-05-07 to 2019-05-04 at Swiss Camp: variability of the other thermocouples around their 7-day mean 4.09 -> 3.6 uV
+STV correction from 2014-05-07 to 2019-05-04 at Swiss Camp: 0 h lasting offset, 18 h above 0.2 mV, 14 h references disagree, 17 h fewer than 2 references: not corrected
+STV correction from 2021-05-26 to 2022-08-03 at Swiss Camp: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (2.69 -> 2.54 uV)
+STV correction at Swiss Camp: 144534 hours corrected, 1331 hours set to NaN (short gaps of the correction), mean |dV| 0.0035 mV, max 0.1885 mV
 # <a id='s2' />0 Swiss Camp 10m
 ## <a id='s2-1' />Gap filling with the C-level files at Swiss Camp 10m
 ## <a id='s2-2' />Interpolated values filter at Swiss Camp 10m
@@ -1098,7 +1118,21 @@ Flagging data:
 ![Adjusted and flagged data at Crawford Point 1](figures/L1_data_treatment/CrawfordPoint1_HS2.jpeg)
  
 Using metadata/interpolated positions/Crawford Point 1_position_interpolated.csv for variable latitude and longitude
-STV correction at Crawford Point 1: 91754 hours corrected, mean |dV| 0.0067 mV, max 0.5193 mV
+STV correction: the references jump after a gap at 2003-08-30 18:00:00+00:00 at Crawford Point 1: period cut there
+STV correction: the references jump after a gap at 2004-06-18 07:00:00+00:00 at Crawford Point 1: period cut there
+STV correction: the references jump after a gap at 2004-08-15 13:00:00+00:00 at Crawford Point 1: period cut there
+STV correction from 1995-05-23 to 1997-11-05 at Crawford Point 1: variability of the other thermocouples around their 7-day mean 2.58 -> 1.6 uV
+STV correction from 1995-05-23 to 1997-11-05 at Crawford Point 1: 0 h lasting offset, 0 h above 0.2 mV, 5 h references disagree, 4 h fewer than 2 references: not corrected
+STV correction from 1999-05-27 to 2003-08-30 at Crawford Point 1: variability of the other thermocouples around their 7-day mean 5.74 -> 3.38 uV
+STV correction from 1999-05-27 to 2003-08-30 at Crawford Point 1: 72 h lasting offset, 0 h above 0.2 mV, 7 h references disagree, 29 h fewer than 2 references: not corrected
+STV correction from 2003-08-30 to 2004-06-18 at Crawford Point 1: variability of the other thermocouples around their 7-day mean 5.05 -> 3.81 uV
+STV correction from 2003-08-30 to 2004-06-18 at Crawford Point 1: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 59 h fewer than 2 references: not corrected
+STV correction from 2004-06-18 to 2004-08-15 at Crawford Point 1: variability of the other thermocouples around their 7-day mean 7.2 -> 2.25 uV
+STV correction from 2004-06-18 to 2004-08-15 at Crawford Point 1: 62 h lasting offset, 0 h above 0.2 mV, 18 h references disagree, 188 h fewer than 2 references: not corrected
+STV correction: period shorter than 45.0 days from 2004-08-15 to 2004-08-16 at Crawford Point 1: left uncorrected
+STV correction from 2005-05-03 to 2008-05-05 at Crawford Point 1: variability of the other thermocouples around their 7-day mean 14.98 -> 11.07 uV
+STV correction from 2005-05-03 to 2008-05-05 at Crawford Point 1: 1252 h lasting offset, 244 h above 0.2 mV, 3411 h references disagree, 9 h fewer than 2 references: not corrected
+STV correction at Crawford Point 1: 87546 hours corrected, 792 hours set to NaN (short gaps of the correction), mean |dV| 0.0047 mV, max 0.198 mV
 # <a id='s4' />13 CP2
 ## <a id='s4-1' />Gap filling with the C-level files at CP2
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (35130 values) to be filled from the C-level file instead
@@ -1216,7 +1250,11 @@ Flagging data:
  
 ![Adjusted and flagged data at CP2](figures/L1_data_treatment/CP2_HS2.jpeg)
  
-STV correction at CP2: 33901 hours corrected, mean |dV| 0.0028 mV, max 0.0364 mV
+STV correction: the references jump after a gap at 1997-10-01 01:00:00+00:00 at CP2: period cut there
+STV correction from 1997-05-13 to 1997-10-01 at CP2: variability of the other thermocouples around their 7-day mean 3.92 -> 2.88 uV
+STV correction from 1997-10-01 to 2001-05-29 at CP2: variability of the other thermocouples around their 7-day mean 4.83 -> 2.39 uV
+STV correction from 1997-10-01 to 2001-05-29 at CP2: 0 h lasting offset, 0 h above 0.2 mV, 127 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction at CP2: 33773 hours corrected, 128 hours set to NaN (short gaps of the correction), mean |dV| 0.0027 mV, max 0.0303 mV
 # <a id='s5' />9 JAR1
 ## <a id='s5-1' />Gap filling with the C-level files at JAR1
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (175800 values) to be filled from the C-level file instead
@@ -1482,7 +1520,7 @@ Flagging data:
 |2016-04-08 18:00:00+00:00|2019-09-08 01:00:00+00:00|HS2|add|0.27|0|
 Using metadata/interpolated positions/JAR1_position_interpolated.csv for variable latitude and longitude
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
-STV correction at JAR1: 17130 hours corrected, mean |dV| 0.0087 mV, max 0.0649 mV
+STV correction from 2001-06-02 to 2003-06-01 at JAR1: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (64.01 -> 63.42 uV)
 # <a id='s6' />17 JAR2
 ## <a id='s6-1' />Gap filling with the C-level files at JAR2
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (81121 values) to be filled from the C-level file instead
@@ -1793,7 +1831,28 @@ Flagging data:
 |2011-10-31 18:00:00+00:00|2013-06-16 08:00:00+00:00|HS2|add|0.25|0|
 |2012-07-13 18:00:00+00:00|2013-06-16 08:00:00+00:00|HS2|add|0.26|0|
 Using metadata/interpolated positions/GC-Net_elevation_tie_points.csv for variable elevation
-STV correction at JAR2: 48271 hours corrected, mean |dV| 0.0211 mV, max 0.3885 mV
+STV correction: the references jump after a gap at 2005-08-29 00:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2005-08-29 23:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2005-09-02 23:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2005-09-07 23:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2005-09-16 10:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2006-02-04 19:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2006-02-05 19:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2006-02-06 18:00:00+00:00 at JAR2: period cut there
+STV correction: the references jump after a gap at 2006-05-05 04:00:00+00:00 at JAR2: period cut there
+STV correction from 1999-06-03 to 2001-05-18 at JAR2: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (9.02 -> 8.47 uV)
+STV correction from 2001-05-19 to 2002-06-25 at JAR2: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (11.48 -> 12.29 uV)
+STV correction from 2003-05-06 to 2005-08-28 at JAR2: 882 h lasting offset, 6 h above 0.2 mV, 1798 h references disagree, 3720 h fewer than 2 references: not corrected
+STV correction: period shorter than 45.0 days from 2005-08-29 to 2005-08-29 at JAR2: left uncorrected
+STV correction: period shorter than 45.0 days from 2005-08-29 to 2005-09-02 at JAR2: left uncorrected
+STV correction: period shorter than 45.0 days from 2005-09-02 to 2005-09-07 at JAR2: left uncorrected
+STV correction: period shorter than 45.0 days from 2005-09-07 to 2005-09-16 at JAR2: left uncorrected
+STV correction: fewer than 2 smooth reference thermocouples from 2005-09-16 to 2006-02-04 at JAR2 (TS10, TS9): left uncorrected
+STV correction: period shorter than 45.0 days from 2006-02-04 to 2006-02-05 at JAR2: left uncorrected
+STV correction: period shorter than 45.0 days from 2006-02-05 to 2006-02-06 at JAR2: left uncorrected
+STV correction: fewer than 2 smooth reference thermocouples from 2006-02-06 to 2006-05-05 at JAR2 (TS10, TS9): left uncorrected
+STV correction: period shorter than 45.0 days from 2006-05-05 to 2006-06-12 at JAR2: left uncorrected
+STV correction at JAR2: 10864 hours corrected, 1117 hours set to NaN (short gaps of the correction), mean |dV| 0.0123 mV, max 0.0911 mV
 # <a id='s7' />19 JAR3
 ## <a id='s7-1' />Gap filling with the C-level files at JAR3
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (34973 values) to be filled from the C-level file instead
@@ -2206,7 +2265,14 @@ Flagging data:
 ![Adjusted and flagged data at NASA-U](figures/L1_data_treatment/NASA-U_HS2.jpeg)
  
 Using metadata/interpolated positions/NASA-U_position_interpolated.csv for variable latitude and longitude
-STV correction at NASA-U: 63152 hours corrected, mean |dV| 0.0025 mV, max 0.0348 mV
+STV correction from 2003-06-02 to 2005-05-25 at NASA-U: variability of the other thermocouples around their 7-day mean 4.24 -> 2.78 uV
+STV correction from 2005-05-25 to 2006-04-25 at NASA-U: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (2.55 -> 2.37 uV)
+STV correction from 2007-04-28 to 2007-12-14 at NASA-U: variability of the other thermocouples around their 7-day mean 2.19 -> 1.66 uV
+STV correction from 2008-02-18 to 2008-12-19 at NASA-U: variability of the other thermocouples around their 7-day mean 2.14 -> 1.72 uV
+STV correction from 2009-04-03 to 2009-12-13 at NASA-U: variability of the other thermocouples around their 7-day mean 2.99 -> 2.3 uV
+STV correction from 2010-03-22 to 2010-10-11 at NASA-U: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (1.54 -> 1.72 uV)
+STV correction from 2011-04-11 to 2013-05-25 at NASA-U: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (1.77 -> 1.86 uV)
+STV correction at NASA-U: 34751 hours corrected, 0 hours set to NaN (short gaps of the correction), mean |dV| 0.0023 mV, max 0.0176 mV
 # <a id='s9' />4 GITS
 ## <a id='s9-1' />Gap filling with the C-level files at GITS
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (39246 values) to be filled from the C-level file instead
@@ -2497,7 +2563,8 @@ Warning: VW2_max not found
  
 ![Adjusted and flagged data at GITS](figures/L1_data_treatment/GITS_HS2.jpeg)
  
-STV correction at GITS: 26728 hours corrected, mean |dV| 0.0017 mV, max 0.015 mV
+STV correction from 2001-04-01 to 2002-06-14 at GITS: variability of the other thermocouples around their 7-day mean 3.24 -> 1.14 uV
+STV correction at GITS: 26728 hours corrected, 0 hours set to NaN (short gaps of the correction), mean |dV| 0.0017 mV, max 0.015 mV
 # <a id='s10' />5 Humboldt
 ## <a id='s10-1' />Gap filling with the C-level files at Humboldt
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (82192 values) to be filled from the C-level file instead
@@ -2568,7 +2635,7 @@ Flagging data:
 |2003-01-13 23:00:00+00:00|2003-01-14 23:00:00+00:00|VW1|
 |2003-01-22 09:00:00+00:00|2003-01-23 08:00:00+00:00|VW1|
 |2003-03-06 17:00:00+00:00|2003-03-08 00:00:00+00:00|VW1|
-|2020-06-10 00:00:00+00:00|2023-03-05 08:00:00+00:00|HW2|
+|2020-02-10 10:00:00+00:00|2023-03-05 08:00:00+00:00|HW2|
 |2020-06-09 00:00:00+00:00|2020-08-30 00:00:00+00:00|HW1|
 ## <a id='s10-4' />Adjusting data at Humboldt
 
@@ -2957,8 +3024,11 @@ Flagging data:
 ![Adjusted and flagged data at Humboldt](figures/L1_data_treatment/Humboldt_HS2.jpeg)
  
 Using metadata/interpolated positions/Humboldt_position_interpolated.csv for variable latitude and longitude
-STV correction: no smooth reference thermocouple from 1996-12-07 to 1999-05-04 at Humboldt (TS1): left uncorrected
-STV correction at Humboldt: 46223 hours corrected, mean |dV| 0.0018 mV, max 0.0111 mV
+STV correction: fewer than 2 reference thermocouples (deep and complete enough) from 1996-12-07 to 1999-05-04 at Humboldt: left uncorrected
+STV correction from 2002-03-14 to 2006-04-29 at Humboldt: variability of the other thermocouples around their 7-day mean 2.2 -> 0.91 uV
+STV correction from 2007-03-28 to 2008-04-29 at Humboldt: variability of the other thermocouples around their 7-day mean 1.36 -> 0.64 uV
+STV correction from 2009-10-28 to 2009-12-31 at Humboldt: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 48 h fewer than 2 references: not corrected
+STV correction at Humboldt: 46175 hours corrected, 45 hours set to NaN (short gaps of the correction), mean |dV| 0.0018 mV, max 0.0109 mV
 # <a id='s11' />6 Summit
 ## <a id='s11-1' />Gap filling with the C-level files at Summit
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (177505 values) to be filled from the C-level file instead
@@ -3260,6 +3330,16 @@ Warning: VW1_max not found
 |2010-03-28 22:00:00+00:00|2010-03-30 01:00:00+00:00|VW2|
 |2011-03-20 06:00:00+00:00|2011-03-24 23:00:00+00:00|VW2|
 |2013-03-14 14:00:00+00:00|2013-03-16 06:00:00+00:00|VW2|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS1|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS2|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS3|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS4|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS5|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS6|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS7|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS8|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS9|
+|2006-02-06 15:00:00+00:00|2006-02-20 16:00:00+00:00|TS10|
 ## <a id='s11-4' />Adjusting data at Summit
 
 |start time|end time|variable|operation|value|number of removed samples|
@@ -3364,7 +3444,12 @@ Warning: VW1_max not found
 
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
-STV correction at Summit: 107068 hours corrected, mean |dV| 0.0069 mV, max 0.1311 mV
+STV correction from 1999-05-15 to 2000-05-31 at Summit: variability of the other thermocouples around their 7-day mean 3.13 -> 1.52 uV
+STV correction from 2000-06-01 to 2005-11-06 at Summit: variability of the other thermocouples around their 7-day mean 7.51 -> 1.73 uV
+STV correction from 2000-06-01 to 2005-11-06 at Summit: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 5 h fewer than 2 references: not corrected
+STV correction from 2006-02-04 to 2010-05-17 at Summit: variability of the other thermocouples around their 7-day mean 7.28 -> 1.62 uV
+STV correction from 2006-02-04 to 2010-05-17 at Summit: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 49 h fewer than 2 references: not corrected
+STV correction at Summit: 107105 hours corrected, 99 hours set to NaN (short gaps of the correction), mean |dV| 0.0069 mV, max 0.0382 mV
 # <a id='s12' />7 Tunu-N
 ## <a id='s12-1' />Gap filling with the C-level files at Tunu-N
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (155043 values) to be filled from the C-level file instead
@@ -3568,7 +3653,16 @@ Flagging data:
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
 Using metadata/interpolated positions/Tunu-N_position_interpolated.csv for variable latitude and longitude
-STV correction at Tunu-N: 118489 hours corrected, mean |dV| 0.0048 mV, max 0.0493 mV
+STV correction: the references jump after a gap at 2010-12-17 10:00:00+00:00 at Tunu-N: period cut there
+STV correction from 1996-05-18 to 1997-05-20 at Tunu-N: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (5.91 -> 5.38 uV)
+STV correction from 1997-05-20 to 2003-05-30 at Tunu-N: variability of the other thermocouples around their 7-day mean 5.5 -> 3.71 uV
+STV correction from 1997-05-20 to 2003-05-30 at Tunu-N: 49 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction from 2004-10-15 to 2010-12-17 at Tunu-N: variability of the other thermocouples around their 7-day mean 6.07 -> 2.03 uV
+STV correction from 2004-10-15 to 2010-12-17 at Tunu-N: 48 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 10 h fewer than 2 references: not corrected
+STV correction: period shorter than 45.0 days from 2010-12-17 to 2010-12-20 at Tunu-N: left uncorrected
+STV correction from 2011-04-23 to 2011-10-19 at Tunu-N: variability of the other thermocouples around their 7-day mean 4.48 -> 1.36 uV
+STV correction from 2012-04-09 to 2012-05-26 at Tunu-N: variability of the other thermocouples around their 7-day mean 4.66 -> 2.1 uV
+STV correction at Tunu-N: 110990 hours corrected, 109 hours set to NaN (short gaps of the correction), mean |dV| 0.0051 mV, max 0.0658 mV
 # <a id='s13' />8 DYE-2
 ## <a id='s13-1' />Gap filling with the C-level files at DYE-2
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (180283 values) to be filled from the C-level file instead
@@ -3869,7 +3963,12 @@ Warning: OSR not found
 ![Adjusted and flagged data at DYE-2](figures/L1_data_treatment/DYE-2_HS2.jpeg)
  
 Using metadata/interpolated positions/DYE-2_position_interpolated.csv for variable latitude and longitude
-STV correction at DYE-2: 111712 hours corrected, mean |dV| 0.0059 mV, max 0.0812 mV
+STV correction from 1996-07-04 to 1997-06-02 at DYE-2: variability of the other thermocouples around their 7-day mean 3.63 -> 2.45 uV
+STV correction from 1997-06-03 to 2000-05-11 at DYE-2: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (8.17 -> 7.94 uV)
+STV correction from 2000-05-18 to 2003-05-08 at DYE-2: variability of the other thermocouples around their 7-day mean 7.37 -> 2.69 uV
+STV correction from 2000-05-18 to 2003-05-08 at DYE-2: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 8 h fewer than 2 references: not corrected
+STV correction from 2003-05-09 to 2009-07-19 at DYE-2: variability of the other thermocouples around their 7-day mean 7.0 -> 2.23 uV
+STV correction at DYE-2: 86273 hours corrected, 9 hours set to NaN (short gaps of the correction), mean |dV| 0.0067 mV, max 0.0406 mV
 # <a id='s14' />10 Saddle
 ## <a id='s14-1' />Gap filling with the C-level files at Saddle
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (184768 values) to be filled from the C-level file instead
@@ -4313,7 +4412,11 @@ Warning: VW1_max not found
  
 ![Adjusted and flagged data at Saddle](figures/L1_data_treatment/Saddle_HS2.jpeg)
  
-STV correction at Saddle: 95414 hours corrected, mean |dV| 0.0046 mV, max 0.0299 mV
+STV correction from 1997-04-20 to 1998-04-19 at Saddle: variability of the other thermocouples around their 7-day mean 5.67 -> 4.99 uV
+STV correction from 1998-04-19 to 2001-06-05 at Saddle: variability of the other thermocouples around their 7-day mean 5.48 -> 2.62 uV
+STV correction from 2001-06-05 to 2002-05-18 at Saddle: variability of the other thermocouples around their 7-day mean 6.73 -> 1.82 uV
+STV correction from 2003-05-10 to 2009-04-26 at Saddle: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (21.31 -> 20.22 uV)
+STV correction at Saddle: 43479 hours corrected, 0 hours set to NaN (short gaps of the correction), mean |dV| 0.0036 mV, max 0.0299 mV
 # <a id='s15' />11 South Dome
 ## <a id='s15-1' />Gap filling with the C-level files at South Dome
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (96660 values) to be filled from the C-level file instead
@@ -4658,7 +4761,11 @@ Flagging data:
  
 ![Adjusted and flagged data at South Dome](figures/L1_data_treatment/SouthDome_HS2.jpeg)
  
-STV correction at South Dome: 78342 hours corrected, mean |dV| 0.0039 mV, max 0.0669 mV
+STV correction from 1997-04-23 to 2001-06-05 at South Dome: variability of the other thermocouples around their 7-day mean 3.78 -> 2.35 uV
+STV correction from 2003-05-09 to 2005-05-26 at South Dome: variability of the other thermocouples around their 7-day mean 5.63 -> 1.23 uV
+STV correction from 2005-05-26 to 2008-06-30 at South Dome: variability of the other thermocouples around their 7-day mean 8.33 -> 5.91 uV
+STV correction from 2005-05-26 to 2008-06-30 at South Dome: 0 h lasting offset, 0 h above 0.2 mV, 34 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction at South Dome: 78308 hours corrected, 34 hours set to NaN (short gaps of the correction), mean |dV| 0.0039 mV, max 0.0669 mV
 # <a id='s16' />12 NASA-E
 ## <a id='s16-1' />Gap filling with the C-level files at NASA-E
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (182983 values) to be filled from the C-level file instead
@@ -4934,7 +5041,13 @@ Warning: VW1_max not found
 ![Adjusted and flagged data at NASA-E](figures/L1_data_treatment/NASA-E_HS2.jpeg)
  
 Using metadata/interpolated positions/NASA-E_position_interpolated.csv for variable latitude and longitude
-STV correction at NASA-E: 199575 hours corrected, mean |dV| 0.0033 mV, max 0.0294 mV
+STV correction from 1997-05-04 to 2008-11-19 at NASA-E: variability of the other thermocouples around their 7-day mean 8.37 -> 5.35 uV
+STV correction from 1997-05-04 to 2008-11-19 at NASA-E: 0 h lasting offset, 0 h above 0.2 mV, 1 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction from 2009-10-21 to 2011-06-02 at NASA-E: variability of the other thermocouples around their 7-day mean 8.43 -> 2.26 uV
+STV correction from 2011-06-02 to 2018-09-20 at NASA-E: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (7.05 -> 6.49 uV)
+STV correction from 2019-05-22 to 2020-01-16 at NASA-E: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (8.18 -> 7.79 uV)
+STV correction from 2020-03-04 to 2022-05-26 at NASA-E: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (12.35 -> 12.08 uV)
+STV correction at NASA-E: 114523 hours corrected, 13 hours set to NaN (short gaps of the correction), mean |dV| 0.0043 mV, max 0.0294 mV
 # <a id='s17' />15 NASA-SE
 ## <a id='s17-1' />Gap filling with the C-level files at NASA-SE
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (142663 values) to be filled from the C-level file instead
@@ -5203,7 +5316,17 @@ Flagging data:
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
 Using metadata/interpolated positions/NASA-SE_position_interpolated.csv for variable latitude and longitude
-STV correction at NASA-SE: 84071 hours corrected, mean |dV| 0.006 mV, max 0.0769 mV
+STV correction from 1998-04-24 to 1999-04-21 at NASA-SE: variability of the other thermocouples around their 7-day mean 3.65 -> 2.11 uV
+STV correction from 1998-04-24 to 1999-04-21 at NASA-SE: 0 h lasting offset, 0 h above 0.2 mV, 455 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction from 1999-04-21 to 2001-06-06 at NASA-SE: variability of the other thermocouples around their 7-day mean 5.71 -> 1.73 uV
+STV correction from 2001-06-06 to 2004-06-11 at NASA-SE: variability of the other thermocouples around their 7-day mean 6.54 -> 2.13 uV
+STV correction from 2004-06-11 to 2005-05-27 at NASA-SE: variability of the other thermocouples around their 7-day mean 7.95 -> 3.74 uV
+STV correction from 2005-05-27 to 2007-01-01 at NASA-SE: variability of the other thermocouples around their 7-day mean 6.59 -> 1.69 uV
+STV correction from 2007-07-07 to 2008-03-02 at NASA-SE: variability of the other thermocouples around their 7-day mean 6.47 -> 1.39 uV
+STV correction from 2009-04-26 to 2009-10-30 at NASA-SE: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (3.08 -> 2.92 uV)
+STV correction from 2010-01-29 to 2010-04-30 at NASA-SE: variability of the other thermocouples around their 7-day mean 4.62 -> 1.42 uV
+STV correction from 2010-01-29 to 2010-04-30 at NASA-SE: 0 h lasting offset, 0 h above 0.2 mV, 0 h references disagree, 121 h fewer than 2 references: not corrected
+STV correction at NASA-SE: 79388 hours corrected, 298 hours set to NaN (short gaps of the correction), mean |dV| 0.006 mV, max 0.0305 mV
 # <a id='s18' />14 NGRIP
 ## <a id='s18-1' />Gap filling with the C-level files at NGRIP
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (169084 values) to be filled from the C-level file instead
@@ -5386,9 +5509,14 @@ Flagging data:
 
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
-STV correction: no reference thermocouple (deep and complete enough) from 1997-07-09 to 1998-06-09 at NGRIP
-STV correction: no reference thermocouple (deep and complete enough) from 2000-06-16 to 2001-06-26 at NGRIP
-STV correction at NGRIP: 65409 hours corrected, mean |dV| 0.0057 mV, max 0.03 mV
+STV correction: no thermocouple depth from 1997-07-09 to 1998-06-09 at NGRIP: references ranked by temperature variation (TS1, TS2, TS3, TS4, TS5, TS6)
+STV correction: no thermocouple depth from 2000-06-16 to 2001-06-26 at NGRIP: references ranked by temperature variation (TS3, TS2, TS1, TS4, TS5, TS6)
+STV correction from 1997-07-09 to 1998-06-09 at NGRIP: variability of the other thermocouples around their 7-day mean 4.88 -> 3.5 uV
+STV correction from 2000-06-16 to 2001-06-26 at NGRIP: variability of the other thermocouples around their 7-day mean 8.76 -> 2.48 uV
+STV correction from 2001-06-26 to 2005-05-25 at NGRIP: variability of the other thermocouples around their 7-day mean 9.57 -> 2.47 uV
+STV correction from 2005-09-22 to 2005-11-20 at NGRIP: variability of the other thermocouples around their 7-day mean 10.69 -> 2.69 uV
+STV correction from 2006-09-22 to 2010-05-08 at NGRIP: variability of the other thermocouples around their 7-day mean 5.9 -> 1.55 uV
+STV correction at NGRIP: 82342 hours corrected, 1 hours set to NaN (short gaps of the correction), mean |dV| 0.0055 mV, max 0.03 mV
 # <a id='s19' />23 NEEM
 ## <a id='s19-1' />Gap filling with the C-level files at NEEM
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (24162 values) to be filled from the C-level file instead
@@ -5782,7 +5910,10 @@ Flagging data:
  
 ![Adjusted and flagged data at KAR](figures/L1_data_treatment/KAR_HS2.jpeg)
  
-STV correction at KAR: 17342 hours corrected, mean |dV| 0.0022 mV, max 0.0095 mV
+STV correction from 1999-05-19 to 1999-12-31 at KAR: variability of the other thermocouples around their 7-day mean 3.69 -> 2.31 uV
+STV correction from 2000-01-01 to 2001-06-07 at KAR: variability of the other thermocouples around their 7-day mean 3.03 -> 2.17 uV
+STV correction from 2000-01-01 to 2001-06-07 at KAR: 0 h lasting offset, 0 h above 0.2 mV, 1 h references disagree, 0 h fewer than 2 references: not corrected
+STV correction at KAR: 17341 hours corrected, 1 hours set to NaN (short gaps of the correction), mean |dV| 0.0022 mV, max 0.0095 mV
 # <a id='s22' />18 KULU
 ## <a id='s22-1' />Gap filling with the C-level files at KULU
 Values taken from the C-level files: 0
@@ -6042,7 +6173,15 @@ Flagging data:
 ![Adjusted and flagged data at Petermann Glacier](figures/L1_data_treatment/PetermannGlacier_HS1.jpeg)
  
 No valid data for HW2
-STV correction at Petermann Glacier: 31638 hours corrected, mean |dV| 0.0069 mV, max 0.2972 mV
+STV correction: the references jump after a gap at 2004-07-02 17:00:00+00:00 at Petermann Glacier: period cut there
+STV correction: the references jump after a gap at 2004-07-07 03:00:00+00:00 at Petermann Glacier: period cut there
+STV correction: the references jump after a gap at 2004-08-26 03:00:00+00:00 at Petermann Glacier: period cut there
+STV correction from 2003-01-01 to 2004-07-02 at Petermann Glacier: variability of the other thermocouples around their 7-day mean 3.1 -> 2.01 uV
+STV correction from 2003-01-01 to 2004-07-02 at Petermann Glacier: 112 h lasting offset, 10 h above 0.2 mV, 24 h references disagree, 11 h fewer than 2 references: not corrected
+STV correction: period shorter than 45.0 days from 2004-07-02 to 2004-07-07 at Petermann Glacier: left uncorrected
+STV correction: fewer than 2 smooth reference thermocouples from 2004-07-07 to 2004-08-26 at Petermann Glacier (TS1, TS4, TS2, TS5): left uncorrected
+STV correction from 2004-08-26 to 2006-05-01 at Petermann Glacier: 0 h lasting offset, 11 h above 0.2 mV, 399 h references disagree, 26 h fewer than 2 references: not corrected
+STV correction at Petermann Glacier: 30317 hours corrected, 183 hours set to NaN (short gaps of the correction), mean |dV| 0.0034 mV, max 0.1762 mV
 # <a id='s25' />22 Petermann ELA
 ## <a id='s25-1' />Gap filling with the C-level files at Petermann ELA
 CR10X-sourced HW1/HW2/HS1/HS2 dropped (8151 values) to be filled from the C-level file instead
@@ -6234,7 +6373,9 @@ Flagging data:
 |start time|end time|variable|operation|value|number of removed samples|
 |-|-|-|-|-|-|
 Using metadata/interpolated positions/Petermann ELA_position_interpolated.csv for variable latitude and longitude
-STV correction at Petermann ELA: 9018 hours corrected, mean |dV| 0.0012 mV, max 0.0067 mV
+STV correction from 2003-05-24 to 2003-10-23 at Petermann ELA: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (1.42 -> 1.88 uV)
+STV correction from 2004-02-27 to 2004-05-19 at Petermann ELA: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (1.95 -> 2.39 uV)
+STV correction from 2005-04-17 to 2005-10-20 at Petermann ELA: left uncorrected, the correction does not lower the variability of the other thermocouples around their 7-day mean (1.07 -> 1.78 uV)
 # <a id='s26' />33 SMS-PET
 ## <a id='s26-1' />Gap filling with the C-level files at SMS-PET
 ## <a id='s26-2' />Interpolated values filter at SMS-PET

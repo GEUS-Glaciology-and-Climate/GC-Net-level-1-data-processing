@@ -20,7 +20,8 @@ Written into --out (default figures/release_2026/comparison, next to the figures
     variable_summary.csv   one row per station and variable, for every variable the two versions share
     <station>_temperature.png, <station>_humidity_pressure.png, <station>_radiation.png, <station>_snow_temperature.png
                            one figure per group of variables (GROUPS below), made only where a variable of the group is
-                           affected by a large amount (LARGE below). One row per variable of the group: a wide time series
+                           affected by a large amount (LARGE below); the snow temperature figure is made for every
+                           station with TS data (ALWAYS below). One row per variable of the group: a wide time series
                            (previous release in orange under this version in blue) and a square new-vs-old scatter to its right
     network_coverage.png, network_valid_hours.png, network_modified.png   the whole network at a glance
 
@@ -56,6 +57,7 @@ LARGE = [(r"^(ISWR|OSWR|NR)$", 20.0), (r"^(TA\d|TS\d+)$", 1.0), (r"^RH\d$", 5.0)
          (r"^P$", 2.0), (r"^(HW\d|HS_combined)$", 0.2), (r"^Alb$", 0.05)]
 MIN_CRITICAL_HOURS = 2000
 MIN_CRITICAL_SHARE = 0.10
+ALWAYS = {"snow_temperature"}   # drawn without that test: the logger error correction of TS is far below LARGE
 MIN_VALID_HOURS_PER_DAY = 18
 SKIP = re.compile(r"_adj_flag$|^(latitude|longitude|elevation|SZA|SAA)$")   # flags and geometry: not measurements
 TOL = [(r"^(ISWR|OSWR|NR|NR_cor|SHF|LHF)$", 1.0, "radiation and fluxes (W/m^2)"),
@@ -235,14 +237,14 @@ def style_axes(ax):
         ax.spines[s].set_linewidth(0.6)
 
 
-def pick_group(var, members):
+def pick_group(var, members, always=False):
     """the variables of a group to draw: all those with data in either version, if at least one of them is critical (hours
     gained + lost + differing by more than LARGE are at least MIN_CRITICAL_HOURS and MIN_CRITICAL_SHARE of its hours);
-    empty otherwise"""
+    empty otherwise. always=True skips that test"""
     v = var[var.variable.isin(members)].set_index("variable")
     v = v[(v.old_valid + v.new_valid) > 0]
     crit = v.gained + v.lost + v.large_diff
-    if not len(v) or not ((crit >= MIN_CRITICAL_HOURS) & (crit >= MIN_CRITICAL_SHARE * (v.old_valid + v.gained))).any():
+    if not len(v) or not always and not ((crit >= MIN_CRITICAL_HOURS) & (crit >= MIN_CRITICAL_SHARE * (v.old_valid + v.gained))).any():
         return []
     return [m for m in members if m in v.index]
 
@@ -330,9 +332,11 @@ def series_figure(name, title, var, series, old_daily, new_daily, path):
             sc.set_axisbelow(True)
             style_axes(sc)
         fig.text(0.012, 1 - 0.2 / H, f"{name}: {title}, previous release vs this version", fontsize=13, weight="bold", va="top")
-        fig.text(0.012, 1 - 0.55 / H, f"daily means; right: the days that exist in both versions. Drawn because a variable of "
-                 f"the group has at least {MIN_CRITICAL_HOURS} h ({MIN_CRITICAL_SHARE:.0%} of its hours) gained, lost or "
-                 f"differing by a large amount", fontsize=8.5, color=INK2, va="top")
+        why = "" if title in {GROUPS[k][0] for k in ALWAYS} else (
+            f". Drawn because a variable of the group has at least {MIN_CRITICAL_HOURS} h ({MIN_CRITICAL_SHARE:.0%} of its "
+            f"hours) gained, lost or differing by a large amount")
+        fig.text(0.012, 1 - 0.55 / H, "daily means; right: the days that exist in both versions" + why,
+                 fontsize=8.5, color=INK2, va="top")
         fig.legend([Line2D([], [], marker=".", ls="", ms=11, color=OLD_C, alpha=0.5), Line2D([], [], marker=".", ls="", ms=7, color=NEW_C)],
                    ["previous release", "this version"], loc="upper right", ncol=2, frameon=False, fontsize=8,
                    bbox_to_anchor=(0.955, 1 - 0.1 / H))
@@ -516,7 +520,7 @@ def main():
         r = results[s]
         made = []
         for key, (title, members) in GROUPS.items():
-            series = pick_group(r["vars"], members)
+            series = pick_group(r["vars"], members, key in ALWAYS)
             if series and series_figure(s, title, r["vars"], series, trim_daily(r["daily"][0], series),
                                         trim_daily(r["daily"][1], series), os.path.join(a.out, f"{s}_{key}.png")):
                 figures.add(f"{s}_{key}")
