@@ -4,11 +4,11 @@ In Memory of Dr. Konrad (Koni) Steffen
 
 Author: B. Vandecrux
 Contact: bav@geus.dk
-Last update: 2026-11-27 (2026 version of the processing, see "Status" below)
+Last update: 2026-12-07 (2026 version of the processing, see "Status" below)
 
 # Citation
 
-Steffen, K.; Vandecrux, B.; Houtz, D.; Abdalati, W.; Bayou, N.; Box, J.; Colgan, L.; Espona Pernas, L.; Griessinger, N.; Haas-Artho, D.; Heilig, A.; Hubert, A.; Iosifescu Enescu, I.; Johnson-Amin, N.; Karlsson, N. B.; Kurup Buchholz, R.; McGrath, D.; Cullen, N.J.; Naderpour, R.; Molotch, N.P.; Pederson, A. Ø.; Perren, B.; Philipps, T.; Plattner, G.K.; Proksch, M.; Revheim, M. K.; Særrelse, M.; Schneebli, M.; Sampson, K.; Starkweather, S.; Steffen, S.; Stroeve, J.; Watler, B.; Winton, Ø. A.; Zwally, J.; Ahlstrøm, A., 2023, "GC-Net Level 1 automated weather station data", https://doi.org/10.22008/FK2/VVXGUT, GEUS Dataverse, V3
+Steffen, K.; Vandecrux, B.; Houtz, D.; Abdalati, W.; Bayou, N.; Box, J.; Colgan, L.; Espona Pernas, L.; Griessinger, N.; Haas-Artho, D.; Heilig, A.; Hubert, A.; Iosifescu Enescu, I.; Johnson-Amin, N.; Karlsson, N. B.; Kurup Buchholz, R.; McGrath, D.; Cullen, N.J.; Naderpour, R.; Molotch, N.P.; Pederson, A. Ø.; Perren, B.; Philipps, T.; Plattner, G.K.; Proksch, M.; Revheim, M. K.; Særrelse, M.; Schneebli, M.; Sampson, K.; Starkweather, S.; Steffen, S.; Stroeve, J.; Watler, B.; Winton, Ø. A.; Zwally, J.; Ahlstrøm, A., 2023, "GC-Net Level 1 automated weather station data", https://doi.org/10.22008/FK2/VVXGUT, GEUS Dataverse, V12
 
 as described and processed by:
 
@@ -44,13 +44,14 @@ Additionally, the L1 dataset contains the following derived variables:
 	- Inter- or extrapolated temperature, relative humidity and wind speed at respectively 2, 2, and 10 m above the surface
 	- Estimated depth of the subsurface temperature measurements (adjusted for snow accumulation, ice ablation and instrument replacement)
 	- Interpolated firn or ice temperature at 10 m below the surface
+	- TS_raw1 to TS_raw10: the firn or ice temperatures before the removal of the logger voltage error (see below)
 	- Calculated solar an azimuth angles
 	- Sensible and latent heat fluxes calculated after Steffen and Demaria (1996)
 	- Inter- or extrapolated latitude and longitude based on multi-year GPS measurements (only possible at Swiss Camp, Crawford Point 1, NASA-U, GITS, Tunu-N, DYE-2, JAR1, NASA-E, NASA-SE and Petermann-ELA)
 
 # Status of this folder
 
-The processing described below (2026 version) is documented in release_note_2026.md at the root of the processing repository. The L1 files of this folder were generated with it (built 2026-11-24 to 2026-11-27). The sections "Calibration" and "Known limitations" describe their state.
+The processing described below (2026 version) is documented in release_note_2026.md at the root of the processing repository. The L1 files of this folder were generated with it (built 2026-12). The sections "Calibration" and "Known limitations" describe their state.
 
 # How the data are produced (2026 version)
 
@@ -58,6 +59,15 @@ The processing described below (2026 version) is documented in release_note_2026
     - L0M: every logger file is read through its own description file (<file>.toml: columns, calibration factors, periods to ignore, year of the records), calibrated to physical units and stacked, one file per station. No filtering is done there and nothing from the C-level files is added. The file each value comes from is recorded (L0M/provenance).
     - L1: gaps of the logger record are filled with the C-level files (Jason's file, then the per-station file, never mixed value by value; heights only before the first CR1000 record). Then the adjustments of the measurement (sensor swaps, clock errors, instrument heights, a few calibration corrections: metadata/adjustments), the flags of known bad periods (metadata/flags) and the filters (limits, frozen values, spikes) are applied, the derived variables are calculated and the hourly and daily files are written (L1/hourly, L1/daily).
     - A raw file without a description file is not read. Corrections of C-level values are in metadata/c_level_corrections.csv.
+
+# Firn and ice temperatures (TS1 to TS10)
+
+All thermocouples of a station share a voltage error of the logger box (reference junction, battery, solar panel), seen as a common daily and day-to-day noise of a few tenths of a degree. It is removed after Sampson (2009, PhD thesis, chapter 4; after Cathles et al. 2007): the error is estimated from the deepest thermocouples and subtracted from the voltage of all of them. TS1-TS10 are the corrected values, TS_raw1-TS_raw10 the values before the correction. DTS1-DTS10 and TS_10m are computed from the corrected values.
+
+    - A period or an hour is corrected only where the correction passes consistency tests; elsewhere TS equals TS_raw. Gaps of 3 days or less in the correction are left empty.
+    - Approximate share of the hours that are corrected: 91-99 % at Summit, South Dome, NGRIP, KAR, GITS, CP2, Crawford Point 1, NASA-SE, Tunu-N and Petermann Glacier; Swiss Camp 84 %, DYE-2 77 %, Humboldt 69 %, NASA-E 57 %, NASA-U 53 %, Saddle 45 %.
+    - Not corrected: JAR1, JAR2, Petermann ELA; Saddle 2003-2009, NASA-E 2011-2022, NASA-U 2005-06 and 2010-13, DYE-2 1997-2000, Swiss Camp 2021-22, Tunu-N 1996-97, NASA-SE 2009. Compare TS with TS_raw to see where it was applied. The noise differs between corrected and uncorrected periods.
+    - The correction is usually below 0.5 degC; where the logger had large voltage spikes (Swiss Camp, Crawford Point 1, Petermann Glacier) it reaches 5 degC.
 
 # Time stamps, units, flags
 
@@ -90,7 +100,7 @@ Not documented, estimated from the data (each is an estimate of the order of 5-1
     - Humidity in 1999-2008 is 3-10 % higher than in the previous release at several stations (the C-level values carry a temperature-dependent offset that the logger values do not have).
     - The net radiation of LAR2 and LAR3 has the wrong sign.
     - HW1 and HW2 are derived from sonic sounder readings that sit on a separate boom, plus the station geometry and the maintenance shifts. The offset between the sonic reading and the anemometer height is not applied in the same way at all stations (e.g. at DYE-2 HW equals the sonic reading, the anemometers being about 0.5 m higher). The surface height is not affected.
-    - In some periods HW1 is not the lower of the two levels or the distance between them is not that of the station (about 1.0-1.4 m): Crawford Point 1 2010-2012, NGRIP 2003, JAR1 2009-2010, JAR2 2005 and 2011, Petermann ELA 2013-2017, Swiss Camp 2002-2008 and 2021-2022. Where one height series is a copy of the other (JAR1 2002-03 and 2010, JAR2 2001-2005, Petermann ELA 2003 and 2007, Swiss Camp 2003, Petermann Glacier 2002-2006, KULU 1999-2000) it is removed.
+    - In some periods HW1 is not the lower of the two levels or the distance between them is not that of the station (about 1.0-1.4 m): Crawford Point 1 2010-2012, NGRIP 2003, JAR1 2009-2010, JAR2 2005 and 2011, Petermann ELA 2013-2017, Swiss Camp 1996-98, 2010 and 2022. Where one height series is a copy of the other (JAR1 2002-03 and 2010, JAR2 2001-2005, Petermann ELA 2003 and 2007, Swiss Camp 2003, Petermann Glacier 2002-2006, KULU 1999-2000) it is removed.
     - HS_combined has gaps wherever both sonic sounders are missing for more than 30 days (the previous release interpolated over every gap).
     - Open questions are listed in section 8 of release_note_2026.md; the comparison with the previous release in its section 7.
 

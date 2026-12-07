@@ -54,7 +54,9 @@ site_list = pd.read_csv("L1/GC-Net_location.csv", header=0, skipinitialspace=Tru
 # site_list = site_list.loc[site_list.Name.values == 'Summit',:]
 # site_list = site_list[17:]
 ONLY = None
-ONLY = ["Swiss Camp", "Swiss Camp 10m"]
+# ONLY = ["Swiss Camp", "Crawford Point 1", "CP2", "JAR1", "JAR2", "NASA-U", "GITS", "Humboldt",
+#         "Summit", "Tunu-N", "DYE-2", "Saddle", "South Dome", "NASA-E", "NGRIP", "NASA-SE", "KAR",
+#         "Petermann Glacier", "Petermann ELA"]
 if ONLY:
     site_list = site_list.loc[site_list.Name.isin(ONLY), :]
 

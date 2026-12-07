@@ -1617,6 +1617,326 @@ def calcAlbedo(usr, dsr, ZenithAngle_deg):
     return albedo
 
 
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Thermocouple string: removal of the signal-to-voltage (STV) errors, after Sampson (2009, PhD thesis, chapter 4) and Cathles et al. (2007)
+# The thermocouples of one station share the reference junction and the data logger box. Its temperature, the battery and the solar panel
+# contribution change the voltage read from ALL thermocouples by the same amount at the same time (mostly a daily cycle). The deepest
+# thermocouples have a smooth temperature (weekly scale), so what remains after subtracting a smooth running polynomial from them is the
+# common voltage error dV. dV is removed from the voltage of every thermocouple (Table 4.1 and 4.2 of the thesis: NIST ITS-90 type T).
+# Type T polynomials (NIST ITS-90): temperature (degC) to EMF (mV) and EMF to temperature, ascending powers.
+# NB: c4 of the range -270 to 0 degC is 2.0032973554e-8 (NIST); Table 4.1 of the thesis omits it and shifts the following coefficients.
+TC_T_C_NEG = [0.0, 3.8748106364e-2, 4.4194434347e-5, 1.1844323105e-7, 2.0032973554e-8, 9.0138019559e-10, 2.2651156593e-11,
+              3.6071154205e-13, 3.8493939883e-15, 2.8213521925e-17, 1.4251594779e-19, 4.8768662286e-22, 1.0795539270e-24,
+              1.3945027062e-27, 7.9795153927e-31]
+TC_T_C_POS = [0.0, 3.8748106364e-2, 3.3292227880e-5, 2.0618243404e-7, -2.1882256846e-9, 1.0996880928e-11, -3.0815758772e-14,
+              4.5479135290e-17, -2.7512901673e-20]
+TC_T_D_NEG = [0.0, 2.5949192e1, -2.1316967e-1, 7.9018692e-1, 4.2527777e-1, 1.3304473e-1, 2.0241446e-2, 1.2668171e-3]
+TC_T_D_POS = [0.0, 2.592800e1, -7.602961e-1, 4.637791e-2, -2.165394e-3, 6.048144e-5, -7.293422e-7]
+
+
+def tc_temperature_to_mv(t):
+    """EMF (mV) of a type T thermocouple at temperature t (degC) against 0 degC (NIST ITS-90)"""
+    t = np.asarray(t, dtype=float)
+    pol = np.polynomial.polynomial.polyval
+    return np.where(t < 0, pol(t, TC_T_C_NEG), pol(t, TC_T_C_POS))
+
+
+def tc_mv_to_temperature(e):
+    """temperature (degC) of a type T thermocouple from its EMF (mV) against 0 degC (NIST ITS-90)"""
+    e = np.asarray(e, dtype=float)
+    pol = np.polynomial.polynomial.polyval
+    return np.where(e < 0, pol(e, TC_T_D_NEG), pol(e, TC_T_D_POS))
+
+
+def stv_smooth(v, t_days, window_days=365.0, step_days=3.0, deg=9, clip=5.0):
+    """Running polynomial of the series v (NaN allowed) at the times t_days (days, increasing): for every block of step_days a
+    polynomial of degree deg is fitted to the window of window_days around the block (the window is moved inside the series at the
+    ends, so the first and last half windows use the first and last year of data, as in the thesis) and evaluated in the block.
+    The fit is repeated without the points more than clip robust standard deviations from the first fit (spikes)."""
+    from numpy.polynomial import chebyshev as C
+    out = np.full(len(v), np.nan)
+    ok = np.isfinite(v)
+    if ok.sum() < 24 * 30:
+        return out
+    t0, t1 = t_days[0], t_days[-1]
+    W = min(window_days, t1 - t0)
+    d_use = int(min(deg, max(2, W // 30)))
+    nodes = np.arange(t0, t1 + step_days, step_days)
+    for tn in nodes:
+        blk = (t_days >= tn - step_days / 2) & (t_days < tn + step_days / 2)
+        if not blk.any():
+            continue
+        a = min(max(tn - W / 2, t0), t1 - W)
+        win = (t_days >= a) & (t_days <= a + W) & ok
+        if win.sum() < 24 * 20:
+            continue
+        x = (t_days[win] - a) / W * 2 - 1
+        y = v[win]
+        c = C.chebfit(x, y, d_use)
+        r = y - C.chebval(x, c)
+        s = 1.4826 * np.median(np.abs(r - np.median(r))) + 1e-9
+        keep = np.abs(r) < clip * s
+        if keep.sum() >= 24 * 20:
+            c = C.chebfit(x[keep], y[keep], d_use)
+        out[blk] = C.chebval((t_days[blk] - a) / W * 2 - 1, c)
+    return out
+
+
+def _stv_reference_jumps(Vc, min_gap_h=12, max_jump_mv=0.03, n_avg=(24, 72)):
+    """Positions (index in the part) where the reference thermocouples Vc (n_ref x n_hours, mV) come back after a gap of min_gap_h
+    hours or more with a step larger than max_jump_mv (median over the references of the mean of the n valid hours after minus
+    before, for every n of n_avg: the step must last). A smooth polynomial cannot follow such a step (string disturbed or
+    reinstalled, logger restarted): the series is cut there. JAR1 2001-08-09: +0.051 / +0.056 mV; across the gaps of the dry-snow
+    stations the logger error itself moves these means by up to 0.03 mV."""
+    ok = np.isfinite(Vc).any(axis=0)
+    iv = np.where(ok)[0]
+    cuts = []
+    for g in np.where(np.diff(iv) > min_gap_h)[0]:
+        jumps = []
+        for n in n_avg:
+            a = iv[max(0, g - n + 1): g + 1]
+            b = iv[g + 1: g + 1 + n]
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                jumps.append(np.nanmedian(np.nanmean(Vc[:, b], axis=1) - np.nanmean(Vc[:, a], axis=1)))
+        if np.all(np.isfinite(jumps)) and np.all(np.abs(jumps) > max_jump_mv):
+            cuts.append(int(iv[g + 1]))
+    return cuts
+
+
+def stv_correct(df, temp_cols, depth_cols, breaks=(), site="", n_ref=3, min_ref=2, min_ref_depth=2.0, min_coverage=0.5,
+                edge_days=7.0, window_days=365.0, step_days=3.0, deg=9, max_sigma_mv=0.03, max_try=6, max_offset_mv=0.04,
+                max_dv_mv=0.2, max_ref_spread_mv=0.01, rel_ref_spread=0.25, min_part_days=45.0, min_noise_gain=0.10,
+                max_hole_h=72, max_untested_bad=0.10):
+    """Removes the STV error from the thermocouple temperatures temp_cols (corrected values returned in the same columns).
+
+    Periods. The series is cut at the breaks (dates of maintenance: sensors moved or replaced, the first and last edge_days of
+    the period are not used for the fit: equilibration), at the data gaps of 45 days or more, and where the reference thermocouples
+    come back after a gap of 6 hours or more with a step (_stv_reference_jumps). Periods shorter than min_part_days are skipped.
+
+    References. Candidates are the max_try deepest thermocouples (median depth of at least min_ref_depth m, at least min_coverage
+    of the hours valid; where no depth is known in a period, the ones with the smallest temperature variation). A candidate is a
+    reference if the robust standard deviation of (voltage - running polynomial) is below max_sigma_mv. In every hour the n_ref
+    deepest references with a value are used (so a missing reference is replaced by the next one); dV is their median, and an
+    hour needs at least min_ref references (one reference cannot be checked).
+
+    Guards (the hour is not corrected): the 3-day running median of dV above max_offset_mv (a logger error has no lasting part),
+    |dV| above max_dv_mv, or fewer than two references within max(max_ref_spread_mv, rel_ref_spread x |dV|) of dV (the logger
+    error is the same in all thermocouples). A period is not corrected at all if the correction does not lower the variability
+    around the 7-day running mean of the thermocouples that are not references (at least min_ref_depth deep) by at least
+    min_noise_gain (the error is then not common to the channels). Where no such thermocouple exists the test cannot be made and
+    the period is corrected only if the hourly guards reject at most max_untested_bad of its hours (JAR2 2003-2005: 20 %).
+    Gaps of max_hole_h hours or less in the correction inside a corrected period are set to NaN (instead of jumping back to the
+    uncorrected value); longer stretches keep the uncorrected value.
+
+    Returns the new frame and a DataFrame with dV (mV), the number of references used, their spread, dV before the guards, the
+    guard code (1 lasting offset, 2 above max_dv_mv, 4 references disagree, 8 fewer than min_ref references, 16 period rejected by
+    the noise test) and the references of the period."""
+    df = df.copy()
+    T = df[temp_cols].astype(float)
+    V = pd.DataFrame(tc_temperature_to_mv(T.values), index=T.index, columns=temp_cols)
+    V = V.where(T.notna())
+    D = df[depth_cols].astype(float)
+    idx = df.index
+    t_all = (idx - idx[0]).total_seconds().values / 86400.0
+    has = T.notna().any(axis=1).values
+    res = pd.DataFrame({"dV_mV": np.nan, "n_ref": 0}, index=idx)
+    ti = np.where(has)[0]
+    if len(ti) == 0:
+        return df, res
+    cut = np.zeros(len(idx), dtype=bool)
+    for b in breaks:
+        j = idx.searchsorted(pd.Timestamp(b))
+        if 0 < j < len(idx):
+            cut[j] = True
+    for g in np.where(np.diff(t_all[ti]) >= 45)[0]:
+        cut[ti[g + 1]] = True
+    part = np.cumsum(cut)
+    dV = np.full(len(idx), np.nan)
+    nref = np.zeros(len(idx), dtype=int)
+    spread = np.full(len(idx), np.nan)
+    dV_all = np.full(len(idx), np.nan)
+    guard = np.zeros(len(idx), dtype=int)
+    refs = np.full(len(idx), "", dtype=object)
+    blank = np.zeros(len(idx), dtype=bool)
+    Va = V.values
+
+    # periods and their candidate references
+    segs = []
+    for p in np.unique(part[has]):
+        m = (part == p) & has
+        i0, i1 = np.where(m)[0][[0, -1]]
+        sl = slice(i0, i1 + 1)
+        if t_all[i1] - t_all[i0] < min_part_days:
+            continue
+        cand = []
+        for tc, dc in zip(temp_cols, depth_cols):
+            cov = T[tc].iloc[sl].notna().mean()
+            dep = D[dc].iloc[sl].median()
+            if cov >= min_coverage and dep >= min_ref_depth:
+                cand.append((dep, tc))
+        cand = [c for _, c in sorted(cand, reverse=True)[:max_try]]
+        no_depth = False
+        if not cand and D.iloc[sl].isna().all().all():
+            no_depth = True
+            # no depth at all in this period: the smallest temperature variation marks the deepest thermocouples
+            for tc in temp_cols:
+                if T[tc].iloc[sl].notna().mean() >= min_coverage:
+                    cand.append((T[tc].iloc[sl].std(), tc))
+            cand = [c for _, c in sorted(cand)[:max_try]]
+            if cand:
+                Msg("STV correction: no thermocouple depth from " + str(idx[i0].date()) + " to " + str(idx[i1].date()) + " at "
+                    + site + ": references ranked by temperature variation (" + ", ".join(cand) + ")")
+        if len(cand) < min_ref:
+            Msg("STV correction: fewer than " + str(min_ref) + " reference thermocouples (deep and complete enough) from "
+                + str(idx[i0].date()) + " to " + str(idx[i1].date()) + " at " + site + ": left uncorrected")
+            continue
+        ci = [temp_cols.index(c) for c in cand]
+        cuts = _stv_reference_jumps(Va[sl][:, ci].T)
+        for c in cuts:
+            Msg("STV correction: the references jump after a gap at " + str(idx[i0 + c]) + " at " + site + ": period cut there")
+        bounds = [0] + cuts + [i1 - i0 + 1]
+        for k in range(len(bounds) - 1):
+            segs.append((i0 + bounds[k], i0 + bounds[k + 1] - 1, k == 0, k == len(bounds) - 2, cand, ci, no_depth))
+
+    for j0, j1, edge0, edge1, cand, ci, no_depth in segs:
+        sl = slice(j0, j1 + 1)
+        t = t_all[sl]
+        lab = " from " + str(idx[j0].date()) + " to " + str(idx[j1].date()) + " at " + site
+        if t[-1] - t[0] < min_part_days:
+            Msg("STV correction: period shorter than " + str(min_part_days) + " days" + lab + ": left uncorrected")
+            continue
+        fit_mask = np.ones(len(t), dtype=bool)
+        if edge0:
+            fit_mask &= t >= t[0] + edge_days
+        if edge1:
+            fit_mask &= t <= t[-1] - edge_days
+        dvs = []
+        used = []
+        for tc in cand:
+            # a thermocouple is a reference only in the hours where it is at least min_ref_depth deep (strings in the ablation
+            # zone come up by about 1 m a year: Swiss Camp 2013, the 'deepest' thermocouples were at 4, 2 and 1 m)
+            if no_depth:
+                deep = np.ones(len(t), dtype=bool)
+            else:
+                dep_h = D[depth_cols[temp_cols.index(tc)]].values[sl]
+                deep = (dep_h >= min_ref_depth) | np.isnan(dep_h)        # no depth in that hour: the period median decides
+            v = V[tc].values[sl].copy()
+            v[~(fit_mask & deep)] = np.nan
+            sm = stv_smooth(v, t, window_days=window_days, step_days=step_days, deg=deg)
+            dv = V[tc].values[sl] - sm
+            dv[~(fit_mask & deep)] = np.nan
+            if np.isfinite(dv).sum() < 24 * 20:
+                continue
+            # a reference must be smooth: the real temperature changes of a shallow thermocouple are not an error
+            sig = 1.4826 * np.nanmedian(np.abs(dv - np.nanmedian(dv)))
+            if sig > max_sigma_mv:
+                continue
+            dvs.append(dv)
+            used.append(tc)
+        if len(dvs) < min_ref:
+            Msg("STV correction: fewer than " + str(min_ref) + " smooth reference thermocouples" + lab + " (" + ", ".join(cand)
+                + "): left uncorrected")
+            continue
+        dvs = np.array(dvs)
+        # in every hour the n_ref deepest references that have a value
+        fin = np.isfinite(dvs)
+        sel = np.where(fin & (np.cumsum(fin, axis=0) <= n_ref), dvs, np.nan)
+        nsel = np.isfinite(sel).sum(axis=0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            med = np.nanmedian(sel, axis=0)
+            spread[sl] = np.where(nsel >= 2, np.nanmax(sel, axis=0) - np.nanmin(sel, axis=0), np.nan)
+        few = np.isfinite(med) & (nsel < min_ref)
+        med[few] = np.nan
+        dV_all[sl] = med
+        # a logger error has no lasting part: where the 3-day running median of dV is above max_offset_mv the references or their
+        # polynomial do not follow the real temperature (at the dry-snow stations this median stays below 0.03 mV)
+        rm = pd.Series(med).rolling(72, center=True, min_periods=12).median().abs().values
+        g_off = np.isfinite(med) & (rm > max_offset_mv)
+        g_big = np.isfinite(med) & (np.abs(med) > max_dv_mv)
+        # the logger error is the same in all thermocouples: at least two references must agree with dV. At the dry-snow stations
+        # they agree within 0.01 mV 99.9 % of the hours; the tolerance grows with dV (the channels are read a few seconds apart
+        # while the logger box heats up, e.g. the daily spikes of 0.1-0.15 mV at Crawford Point 1)
+        tol = np.maximum(max_ref_spread_mv, rel_ref_spread * np.abs(med))
+        with np.errstate(invalid="ignore"):
+            n_agree = (np.abs(sel - med) <= tol).sum(axis=0)
+        g_dis = np.isfinite(med) & (n_agree < 2)
+        guard[sl] = g_off * 1 + g_big * 2 + g_dis * 4 + few * 8
+        bad = g_off | g_big | g_dis
+        med[bad] = np.nan
+        # the correction must lower the variability of the thermocouples that are not references (at least min_ref_depth deep,
+        # where the real temperature is smooth over a week) around their 7-day running mean, where the logger error lives (daily
+        # cycle and changes over a few days); otherwise the error is not common to the channels (Petermann ELA, JAR1, JAR2)
+        ok = np.isfinite(med)
+        others = []
+        for k, c in enumerate(temp_cols):
+            if c in used or np.isfinite(Va[sl][ok, k]).sum() < 24 * 10:
+                continue
+            dk = np.nanmedian(D[depth_cols[k]].values[sl]) if np.isfinite(D[depth_cols[k]].values[sl]).any() else np.nan
+            if np.isnan(dk) or dk >= min_ref_depth:
+                others.append(k)
+        n_before = n_after = np.nan
+        if others:
+            Vs = pd.DataFrame(np.where(ok[:, None], Va[sl][:, others], np.nan))
+            Vc_ = Vs.sub(med, axis=0)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                n_before = np.nanmedian((Vs - Vs.rolling(168, center=True, min_periods=120).mean()).std().values)
+                n_after = np.nanmedian((Vc_ - Vc_.rolling(168, center=True, min_periods=120).mean()).std().values)
+        if np.isfinite(n_before) and not (n_after <= (1 - min_noise_gain) * n_before):
+            Msg("STV correction" + lab + ": left uncorrected, the correction does not lower the variability of the other"
+                + " thermocouples around their 7-day mean (" + str(round(float(n_before) * 1000, 2)) + " -> "
+                + str(round(float(n_after) * 1000, 2)) + " uV)")
+            guard[sl] = guard[sl] | 16
+            continue
+        if not np.isfinite(n_before) and bad.sum() > max_untested_bad * (bad.sum() + ok.sum()):
+            Msg("STV correction" + lab + ": left uncorrected, no other thermocouple to test the correction and the references"
+                + " fail the hourly guards in " + str(round(100 * float(bad.sum()) / float(bad.sum() + ok.sum()))) + " % of the hours")
+            guard[sl] = guard[sl] | 16
+            continue
+        if np.isfinite(n_before):
+            Msg("STV correction" + lab + ": variability of the other thermocouples around their 7-day mean "
+                + str(round(float(n_before) * 1000, 2)) + " -> " + str(round(float(n_after) * 1000, 2)) + " uV")
+        if bad.any() or few.any():
+            Msg("STV correction" + lab + ": " + str(int(g_off.sum())) + " h lasting offset, " + str(int(g_big.sum())) + " h above "
+                + str(max_dv_mv) + " mV, " + str(int(g_dis.sum())) + " h references disagree, " + str(int(few.sum()))
+                + " h fewer than " + str(min_ref) + " references: not corrected")
+        dV[sl] = med
+        nref[sl] = nsel * ok
+        refs[sl] = " ".join(used)
+        # short gaps of the correction inside the period: NaN rather than a jump to the uncorrected value
+        okv = np.isfinite(med)
+        iv = np.where(okv)[0]
+        for g in np.where(np.diff(iv) > 1)[0]:
+            a, b = iv[g] + 1, iv[g + 1]
+            if b - a <= max_hole_h:
+                blank[j0 + a: j0 + b] = True
+
+    corr = V.sub(dV, axis=0)
+    # the inverse polynomial is not the exact inverse of the forward one (0.01-0.02 degC): only the change it makes is applied
+    T_new = T + pd.DataFrame(tc_mv_to_temperature(corr.values) - tc_mv_to_temperature(V.values), index=idx, columns=temp_cols)
+    T_new = T_new.where(corr.notna())
+    use = np.isfinite(dV)
+    out = df[temp_cols].astype(float).copy()
+    out.loc[use, temp_cols] = T_new.loc[use, temp_cols]
+    blank = blank & has & ~use
+    out.loc[blank, temp_cols] = np.nan
+    df[temp_cols] = out
+    res["dV_mV"] = dV
+    res["n_ref"] = nref
+    res["ref_spread_mV"] = spread
+    res["dV_unguarded_mV"] = dV_all
+    res["guard"] = guard
+    res["refs"] = refs
+    res["blanked"] = blank
+    if use.any():
+        Msg("STV correction at " + site + ": " + str(int(use.sum())) + " hours corrected, " + str(int(blank.sum()))
+            + " hours set to NaN (short gaps of the correction), mean |dV| " + str(round(float(np.nanmean(np.abs(dV))), 4))
+            + " mV, max " + str(round(float(np.nanmax(np.abs(dV))), 4)) + " mV")
+    return df, res
+
+
 def therm_depth(df_in, site,min_diff_to_depth=1.5,kind="linear"):
     df_v6 = df_in.copy()
 
@@ -1698,6 +2018,14 @@ def therm_depth(df_in, site,min_diff_to_depth=1.5,kind="linear"):
                 ]
             )
             df_v6[col] = tmp.values
+
+    # % Removal of the signal-to-voltage errors common to all thermocouples (Sampson 2009, Cathles et al. 2007) before the filters
+    # below, which would otherwise reject the noisiest hours. TS_raw1.. keep the values of before the correction.
+    ts_before_stv = df_v6[temp_cols_name].copy()
+    try:
+        df_v6, stv_res = stv_correct(df_v6, temp_cols_name, depth_cols_name, breaks=list(maintenance_string.index), site=site)
+    except Exception as e:
+        Msg("STV correction failed at " + site + ": " + repr(e) + " (thermocouple temperatures left uncorrected)")
 
     # % Filtering thermistor data
     for i in range(len(temp_cols_name)):
@@ -1851,6 +2179,9 @@ def therm_depth(df_in, site,min_diff_to_depth=1.5,kind="linear"):
     ax[1].set_ylabel("Subsurface temperature ($^o$C)")
     fig.suptitle(site)
     _savefig(fig, "figures/string_processing/" + site + ".png", dpi=90)
+    # temperatures before the STV correction, with the hours rejected by the filters above removed as in the corrected ones
+    for c in temp_cols_name:
+        df_v6["TS_raw" + c[2:]] = ts_before_stv[c].where(df_v6[c].notna())
     # the depths above use HS_combined interpolated over every gap; the L1 file only keeps the interpolation over short gaps
     # (a straight line over several years, e.g. GITS 2002-2010, is not a measurement)
     df_v6["HS_combined"] = interp_short_gaps(surface_height, HS_MAX_GAP_DAYS * 24).values

@@ -248,3 +248,6 @@ t0,t1,variable,flag,comment,URL_graphic
 2010-03-28T22:00:00+00:00,2010-03-30T01:00:00+00:00,VW2,NAN,in the logger file but absent from the C-level file; 100% of the hours are flat runs (sensor stuck) (logger-first review 2026-09),
 2011-03-20T06:00:00+00:00,2011-03-24T23:00:00+00:00,VW2,NAN,in the logger file but absent from the C-level file; 92% of the hours are flat runs (sensor stuck) (logger-first review 2026-09),
 2013-03-14T14:00:00+00:00,2013-03-16T06:00:00+00:00,VW2,NAN,in the logger file but absent from the C-level file; 98% of the hours are flat runs (sensor stuck) (logger-first review 2026-09),
+
+# 2026-12: single hours of a logger running on and off in February 2006: TS 3 to 13 degC colder than the -31 degC before and after (2006-02-06 15 UTC: -44 degC at 12 m; then -35.9 / -34.7 / -33.2 degC)
+2006-02-06T15:00:00+00:00,2006-02-20T16:00:00+00:00,^TS[^_]+$,NAN,single TS hours 3-13 degC too cold while the logger ran on and off (2026-12),

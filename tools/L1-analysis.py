@@ -252,7 +252,7 @@ for site, ID in zip(site_list.Name, site_list.ID):
         elif 'DTS' in var:
             continue
         elif var == 'TS1':
-            var = [v for v in df.columns if v.startswith('TS')]
+            var = [v for v in df.columns if v.startswith('TS') and not v.startswith('TS_raw')]
             var.reverse()
             if var[0] == 'TS_10m':
                 var = var[1:]
@@ -1048,64 +1048,6 @@ for site, ID in zip(site_list.Name, site_list.ID):
 
 df_all.count().mean()/365/24
 
-# %% Converting back to old format to run jaws (obsolete: needs the jaws package and metadata/original_columns.json, not run with the other cells)
-plt.close("all")
-site_list = pd.read_csv("L1/GC-Net_location.csv", header=0).iloc[1:2]
-
-import json
-
-with open("metadata/original_columns.json") as json_file:
-    field_list = json.load(json_file)
-
-fields = pd.DataFrame(field_list.items(), columns=["org_name", "nead_name"])
-
-import os
-import importlib.util
-import sys
-
-spec = importlib.util.spec_from_file_location(
-    "module.name",
-    "C:/Users/bav/AppData/Local/Continuum/anaconda3/lib/site-packages/jaws/jaws.py",
-)
-jaws = importlib.util.module_from_spec(spec)
-sys.modules["module.name"] = jaws
-spec.loader.exec_module(jaws)
-
-for site, ID in zip(site_list.Name, site_list.ID):
-    filename = "L1/hourly/" + site.replace(" ", "") + ".csv"
-    if not path.exists(filename):
-        # print('Warning: No file for station '+str(ID)+' '+site)
-        continue
-    i = i + 1
-    df = read_nead(filename)
-    df["year"] = df.index.year
-    df["julian_decimal_time"] = df.index.dayofyear + df.index.hour / 24
-    df["station_number"] = ID
-
-    filename = "%02i_old_format.dat" % ID
-    try:
-        os.remove(filename)
-    except:
-        pass
-    with open(filename, "a") as the_file:
-        the_file.write("Data avaiable from 1995 147.0417 to 2018 142.5000 1\n")
-        k = 0
-        var_list = list()
-        for i in fields.index.values:
-            if fields.loc[i, "nead_name"] in df.columns:
-                the_file.write("%i %s\n" % (k, fields.loc[i, "org_name"]))
-                var_list.append(fields.loc[i, "nead_name"])
-                k = k + 1
-        the_file.write("\n")
-    df.loc["2010":"2011", var_list].to_csv(
-        filename, mode="a", index=False, header=False, sep=" ", na_rep=999
-    )
-
-    args = jaws.parse_args(
-        [filename, "out.nc", "-D 9", "--flx"]
-    )  #'--rigb', '--merra'])
-    jaws.main(args)
-    stations = jaws.get_stations()
 
 # %% RH diagnostic
 site_list = pd.read_csv("L1/GC-Net_location.csv", header=0)
@@ -1169,3 +1111,62 @@ for site, ID in zip(site_list.Name, site_list.ID):
     fn = f"figures/rh_diagnostic/{site}.png"
     save_fig(fig, fn, dpi=150)
     Msg(f"![](../{fn})")
+
+# %% Converting back to old format to run jaws (obsolete: needs the jaws package and metadata/original_columns.json, not run with the other cells)
+plt.close("all")
+site_list = pd.read_csv("L1/GC-Net_location.csv", header=0).iloc[1:2]
+
+import json
+
+with open("metadata/original_columns.json") as json_file:
+    field_list = json.load(json_file)
+
+fields = pd.DataFrame(field_list.items(), columns=["org_name", "nead_name"])
+
+import os
+import importlib.util
+import sys
+
+spec = importlib.util.spec_from_file_location(
+    "module.name",
+    "C:/Users/bav/AppData/Local/Continuum/anaconda3/lib/site-packages/jaws/jaws.py",
+)
+jaws = importlib.util.module_from_spec(spec)
+sys.modules["module.name"] = jaws
+spec.loader.exec_module(jaws)
+
+for site, ID in zip(site_list.Name, site_list.ID):
+    filename = "L1/hourly/" + site.replace(" ", "") + ".csv"
+    if not path.exists(filename):
+        # print('Warning: No file for station '+str(ID)+' '+site)
+        continue
+    i = i + 1
+    df = read_nead(filename)
+    df["year"] = df.index.year
+    df["julian_decimal_time"] = df.index.dayofyear + df.index.hour / 24
+    df["station_number"] = ID
+
+    filename = "%02i_old_format.dat" % ID
+    try:
+        os.remove(filename)
+    except:
+        pass
+    with open(filename, "a") as the_file:
+        the_file.write("Data avaiable from 1995 147.0417 to 2018 142.5000 1\n")
+        k = 0
+        var_list = list()
+        for i in fields.index.values:
+            if fields.loc[i, "nead_name"] in df.columns:
+                the_file.write("%i %s\n" % (k, fields.loc[i, "org_name"]))
+                var_list.append(fields.loc[i, "nead_name"])
+                k = k + 1
+        the_file.write("\n")
+    df.loc["2010":"2011", var_list].to_csv(
+        filename, mode="a", index=False, header=False, sep=" ", na_rep=999
+    )
+
+    args = jaws.parse_args(
+        [filename, "out.nc", "-D 9", "--flx"]
+    )  #'--rigb', '--merra'])
+    jaws.main(args)
+    stations = jaws.get_stations()
